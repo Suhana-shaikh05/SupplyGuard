@@ -1,6 +1,11 @@
+
 venv/
 __pycache__/
 *.pyc
 instance/
 .env
 .pytest_cache/
+
+# Runtime-generated uploads and reports
+uploads/*
+reports/*

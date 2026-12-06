@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | SupplyGuard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f2f7fc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            padding: 38px;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(31, 75, 120, 0.09);
+        }
+
+        .brand {
+            text-align: center;
+            color: #2463a6;
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #829ab1;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #243b53;
+            font-size: 22px;
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            color: #334e68;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5e2ef;
+            border-radius: 7px;
+            margin-bottom: 19px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #3984ca;
+            box-shadow: 0 0 0 3px rgba(57, 132, 202, 0.12);
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            background: #2878bd;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: background 0.2s ease;
+        }
+
+        button:hover {
+            background: #1e609b;
+        }
+
+        .message {
+            padding: 11px;
+            border-radius: 6px;
+            margin-bottom: 17px;
+            font-size: 13px;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #b42318;
+        }
+
+        .success {
+            background: #eaf8ef;
+            color: #187442;
+        }
+
+        .switch-link {
+            text-align: center;
+            margin-top: 23px;
+            font-size: 14px;
+            color: #627d98;
+        }
+
+        a {
+            color: #2878bd;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            color: #829ab1;
+            font-size: 12px;
+            margin-top: 28px;
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 28px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <!-- BRANDING -->
+        <div class="brand">SupplyGuard</div>
+
+        <p class="subtitle">
+            Secure Software. Protect Dependencies.
+        </p>
+
+        <!-- LOGIN FORM -->
+        <h2>Welcome Back</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+
+            <label for="email">Email Address</label>
+
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your email"
+                autocomplete="email"
+                required
+            >
+
+            <label for="password">Password</label>
+
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <!-- REGISTRATION LINK -->
+        <div class="switch-link">
+            Don't have an account?
+            <a href="{{ url_for('auth.register') }}">Create Account</a>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            © SupplyGuard
+        </div>
+
+    </div>
+
+</body>
+</html>

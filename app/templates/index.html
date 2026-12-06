@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SupplyGuard | Security Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- TOP NAVIGATION -->
+    <nav class="navbar">
+
+        <div class="nav-brand">
+            SupplyGuard
+        </div>
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('main.home') }}" class="active">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('main.scanner') }}">
+                Dependency Scanner
+            </a>
+
+            <a href="{{ url_for('main.attack_simulator') }}">
+                Attack Simulator
+            </a>
+
+            <a href="{{ url_for('main.sbom') }}">
+                SBOM Manager
+            </a>
+
+            <a href="{{ url_for('main.integrity') }}">
+                Integrity Checker
+            </a>
+
+            <!-- LOGOUT BUTTON -->
+            <form action="{{ url_for('auth.logout') }}"
+                  method="POST"
+                  style="display: inline; margin: 0;">
+
+                <button type="submit"
+                        style="
+                            background-color: #e8f0f8;
+                            color: #315b7d;
+                            border: 1px solid #cbdbea;
+                            padding: 10px 18px;
+                            border-radius: 6px;
+                            cursor: pointer;
+                            font-size: 14px;
+                            font-weight: 600;
+                            margin-left: 8px;
+                        ">
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </nav>
+
+
+    <!-- DASHBOARD INTRODUCTION -->
+    <div class="dashboard">
+
+        <h2>Security Dashboard</h2>
+
+        <h3 style="color: #315b7d; margin-top: 8px;">
+            Software Supply Chain Attack Simulator and Defence Platform
+        </h3>
+
+        <p>
+            Monitor software dependencies, identify security risks
+            and protect your software supply chain.
+        </p>
+
+    </div>
+
+
+    <!-- SECURITY OVERVIEW -->
+    <h3>Security Overview</h3>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <p>Total Scans</p>
+            <h2>{{ stats.total_scans }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Packages Scanned</p>
+            <h2>{{ stats.total_packages }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>High Risk</p>
+            <h2>{{ stats.high_risk }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Medium Risk</p>
+            <h2>{{ stats.medium_risk }}</h2>
+        </div>
+
+    </div>
+
+
+    <!-- RISK OVERVIEW -->
+    <h3>Risk Overview</h3>
+
+    <div class="risk-grid">
+
+        <div class="risk-card">
+            <h2>{{ stats.high_risk }}</h2>
+            <p>High Risk Packages</p>
+        </div>
+
+        <div class="risk-card">
+            <h2>{{ stats.medium_risk }}</h2>
+            <p>Medium Risk Packages</p>
+        </div>
+
+        <div class="risk-card">
+            <h2>{{ stats.low_risk }}</h2>
+            <p>Low Risk Packages</p>
+        </div>
+
+        <div class="risk-card">
+            <h2>{{ stats.safe }}</h2>
+            <p>Safe Packages</p>
+        </div>
+
+    </div>
+
+
+    <!-- RECENT SCAN HISTORY -->
+    <h3>Recent Scan History</h3>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>File Name</th>
+                    <th>Date and Time</th>
+                    <th>Packages</th>
+                    <th>High Risk</th>
+                    <th>Medium Risk</th>
+                    <th>Low Risk</th>
+                    <th>Safe</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for scan in recent_scans %}
+
+                <tr>
+                    <td>{{ scan["filename"] }}</td>
+                    <td>{{ scan["scanned_at"] }}</td>
+                    <td>{{ scan["total_packages"] }}</td>
+                    <td>{{ scan["high_risk"] }}</td>
+                    <td>{{ scan["medium_risk"] }}</td>
+                    <td>{{ scan["low_risk"] }}</td>
+                    <td>{{ scan["safe"] }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7">
+                        No scans available. Start your first security scan.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

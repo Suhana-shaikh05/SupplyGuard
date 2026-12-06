@@ -1,0 +1,528 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SBOM Manager | SupplyGuard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .sbom-container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 25px;
+        }
+
+        .page-heading {
+            color: #245b91;
+            margin-bottom: 10px;
+        }
+
+        .page-description {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .sbom-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .sbom-card,
+        .result-card {
+            background: #ffffff;
+            border: 1px solid #dce8f5;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 12px rgba(30, 80, 130, 0.07);
+            margin-bottom: 25px;
+        }
+
+        .sbom-card h2,
+        .result-card h2 {
+            color: #245b91;
+            margin-bottom: 15px;
+        }
+
+        .sbom-card p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .sbom-card label {
+            display: block;
+            margin-top: 20px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .sbom-card input[type="file"] {
+            display: block;
+            width: 100%;
+            margin: 12px 0;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #cbdcf0;
+            border-radius: 7px;
+            background: #f5f9fe;
+        }
+
+        .sbom-button {
+            display: inline-block;
+            background: #4b91d1;
+            color: #ffffff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        .sbom-button:hover {
+            background: #3478bd;
+        }
+
+        .download-button {
+            display: inline-block !important;
+            background: #247a58 !important;
+            color: #ffffff !important;
+            padding: 13px 24px;
+            border-radius: 7px;
+            text-decoration: none !important;
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: 18px;
+            cursor: pointer;
+        }
+
+        .download-button:hover {
+            background: #195f43 !important;
+        }
+
+        .result-item {
+            margin: 12px 0;
+            color: #334155;
+            overflow-wrap: anywhere;
+        }
+
+        .success-message {
+            color: #247a58;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        .error-message {
+            color: #c0392b;
+            font-weight: 600;
+            margin-top: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .validation-success {
+            color: #247a58;
+            font-weight: 600;
+        }
+
+        .validation-error {
+            color: #c0392b;
+            font-weight: 600;
+        }
+
+        .validation-list {
+            margin-top: 20px;
+        }
+
+        .validation-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 13px 15px;
+            margin-bottom: 10px;
+            background: #f5f9fe;
+            border: 1px solid #dce8f5;
+            border-radius: 7px;
+        }
+
+        .validation-name {
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .check-passed {
+            color: #247a58;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .check-failed {
+            color: #c0392b;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .error-box {
+            background: #fff7f6;
+            border: 1px solid #f0d1cc;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .error-box h3 {
+            color: #a93226;
+            margin-bottom: 12px;
+        }
+
+        .error-box p {
+            color: #a93226;
+            margin: 9px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .result-divider {
+            border: none;
+            border-top: 1px solid #e2eaf3;
+            margin: 20px 0;
+        }
+
+        /* LOGOUT BUTTON */
+        .logout-button {
+            background-color: #e8f0f8;
+            color: #315b7d;
+            border: 1px solid #cbdbea;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .logout-button:hover {
+            background-color: #dce9f5;
+        }
+
+        @media (max-width: 600px) {
+            .sbom-container {
+                padding: 15px;
+            }
+
+            .validation-row {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+
+    <nav class="navbar">
+
+        <div class="nav-brand">SupplyGuard</div>
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('main.home') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('main.scanner') }}">
+                Dependency Scanner
+            </a>
+
+            <a href="{{ url_for('main.attack_simulator') }}">
+                Attack Simulator
+            </a>
+
+            <a href="{{ url_for('main.sbom') }}" class="active">
+                SBOM Manager
+            </a>
+
+            <a href="{{ url_for('main.integrity') }}">
+                Integrity Checker
+            </a>
+
+            <form action="{{ url_for('auth.logout') }}"
+                  method="POST"
+                  style="display: inline; margin: 0;">
+
+                <button type="submit" class="logout-button">
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </nav>
+
+    <main class="sbom-container">
+
+        <!-- PAGE HEADING -->
+
+        <h1 class="page-heading">
+            SBOM Manager
+        </h1>
+
+        <p class="page-description">
+            Generate and validate Software Bill of Materials (SBOM)
+            for your project dependencies.
+        </p>
+
+        <!-- GENERATE AND VALIDATE FORMS -->
+
+        <div class="sbom-grid">
+
+            <!-- GENERATE SBOM -->
+
+            <section class="sbom-card">
+
+                <h2>Generate SBOM</h2>
+
+                <p>
+                    Upload your requirements.txt file to generate
+                    a Software Bill of Materials containing your
+                    project dependencies.
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('main.sbom') }}"
+                    enctype="multipart/form-data">
+
+                    <input
+                        type="hidden"
+                        name="action"
+                        value="generate">
+
+                    <label for="generate-file">
+                        Select requirements.txt:
+                    </label>
+
+                    <input
+                        type="file"
+                        id="generate-file"
+                        name="sbom_file"
+                        accept=".txt"
+                        required>
+
+                    <button type="submit" class="sbom-button">
+                        Generate SBOM
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- VALIDATE SBOM -->
+
+            <section class="sbom-card">
+
+                <h2>Validate SBOM</h2>
+
+                <p>
+                    Upload an existing SBOM JSON file to check
+                    its structure, required fields and CycloneDX schema.
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('main.sbom') }}"
+                    enctype="multipart/form-data">
+
+                    <input
+                        type="hidden"
+                        name="action"
+                        value="validate">
+
+                    <label for="validate-file">
+                        Select SBOM JSON file:
+                    </label>
+
+                    <input
+                        type="file"
+                        id="validate-file"
+                        name="sbom_file"
+                        accept=".json"
+                        required>
+
+                    <button type="submit" class="sbom-button">
+                        Validate SBOM
+                    </button>
+
+                </form>
+
+            </section>
+
+        </div>
+
+        <!-- OPERATION ERROR -->
+
+        {% if error %}
+
+        <section class="result-card">
+
+            <h2>Operation Error</h2>
+
+            <p class="error-message">
+                {{ error }}
+            </p>
+
+        </section>
+
+        {% endif %}
+
+        <!-- GENERATION RESULTS -->
+
+        {% if generation %}
+
+        <section class="result-card">
+
+            <h2>SBOM Generation Results</h2>
+
+            <p class="result-item">
+                <strong>Output File:</strong>
+                {{ output_name }}
+            </p>
+
+            <p class="result-item">
+                <strong>Total Components:</strong>
+                {{ generation.get('total_components', generation.get('total_packages', 0)) }}
+            </p>
+
+            <p class="success-message">
+                SBOM generated successfully!
+            </p>
+
+            {% if output_name %}
+
+            <a
+                href="{{ url_for('main.download_sbom', filename=output_name) }}"
+                class="download-button"
+                download>
+                Download SBOM
+            </a>
+
+            {% endif %}
+
+        </section>
+
+        {% endif %}
+
+        <!-- VALIDATION RESULTS -->
+
+        {% if validation %}
+
+        <section class="result-card">
+
+            <h2>SBOM Validation Results</h2>
+
+            {% if validation.get('valid') %}
+
+                <p class="validation-success">
+                    SBOM Structure Valid
+                </p>
+
+            {% else %}
+
+                <p class="validation-error">
+                    SBOM Structure Invalid
+                </p>
+
+            {% endif %}
+
+            <p class="result-item">
+                <strong>Total Components:</strong>
+                {{ validation.get('total_components', 0) }}
+            </p>
+
+            <hr class="result-divider">
+
+            <h3 style="color: #245b91; margin-bottom: 15px;">
+                Validation Checks
+            </h3>
+
+            {% if validation.get('checks') %}
+
+                <div class="validation-list">
+
+                    {% for check in validation.get('checks') %}
+
+                    <div class="validation-row">
+
+                        <span class="validation-name">
+                            {{ check.get('name') }}
+                        </span>
+
+                        {% if check.get('passed') %}
+
+                            <span class="check-passed">
+                                Passed
+                            </span>
+
+                        {% else %}
+
+                            <span class="check-failed">
+                                Failed
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <p class="result-item">
+                    Detailed validation checks are not available yet.
+                </p>
+
+            {% endif %}
+
+            <!-- VALIDATION ERRORS -->
+
+            {% if validation.get('errors') %}
+
+            <div class="error-box">
+
+                <h3>Validation Errors</h3>
+
+                {% for item in validation.get('errors') %}
+
+                    <p>
+                        {{ loop.index }}. {{ item }}
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+            {% elif validation.get('valid') %}
+
+                <p class="success-message">
+                    All available validation checks passed successfully.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,3 @@
+SupplyGuard File Integrity Test
+This file is used to test SHA-256 hashing.
+Modified content for testing.

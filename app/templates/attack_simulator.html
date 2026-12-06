@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SupplyGuard | Attack Simulator</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .logout-button {
+            background-color: #e8f0f8;
+            color: #315b7d;
+            border: 1px solid #cbdbea;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .logout-button:hover {
+            background-color: #dce9f5;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- TOP NAVIGATION -->
+    <nav class="navbar">
+
+        <div class="nav-brand">SupplyGuard</div>
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('main.home') }}">Dashboard</a>
+
+            <a href="{{ url_for('main.scanner') }}">
+                Dependency Scanner
+            </a>
+
+            <a href="{{ url_for('main.attack_simulator') }}" class="active">
+                Attack Simulator
+            </a>
+
+            <a href="{{ url_for('main.sbom') }}">SBOM Manager</a>
+
+            <a href="{{ url_for('main.integrity') }}">
+                Integrity Checker
+            </a>
+
+            <form action="{{ url_for('auth.logout') }}"
+                  method="POST"
+                  style="display: inline; margin: 0;">
+                <button type="submit" class="logout-button">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+    </nav>
+
+    <!-- PAGE INTRODUCTION -->
+    <div class="dashboard">
+
+        <h2>Attack Simulator</h2>
+
+        <p>
+            Simulate common software supply chain attacks
+            and observe how SupplyGuard detects them.
+        </p>
+
+    </div>
+
+    <!-- SIMULATION REPORT -->
+    <div class="module-card">
+
+        <h2>Attack Simulation Report</h2>
+
+        <br>
+
+        <p>
+            <strong>Total Simulations:</strong>
+            {{ report.total_simulations }}
+        </p>
+
+        <br>
+
+        {% for result in report.results %}
+
+            <div class="module-card" style="margin-bottom: 20px;">
+
+                <h3>{{ result.attack_type }}</h3>
+
+                <br>
+
+                <p>
+                    <strong>Package:</strong>
+                    {{ result.get('package', result.get('fake_package')) }}
+                </p>
+
+                {% if result.get('trusted_package') %}
+                    <p>
+                        <strong>Trusted Package:</strong>
+                        {{ result.trusted_package }}
+                    </p>
+                {% endif %}
+
+                {% if result.get('internal_version') %}
+                    <p>
+                        <strong>Internal Version:</strong>
+                        {{ result.internal_version }}
+                    </p>
+
+                    <p>
+                        <strong>Public Version:</strong>
+                        {{ result.public_version }}
+                    </p>
+                {% endif %}
+
+                {% if result.get('old_version') %}
+                    <p>
+                        <strong>Old Version:</strong>
+                        {{ result.old_version }}
+                    </p>
+
+                    <p>
+                        <strong>New Version:</strong>
+                        {{ result.new_version }}
+                    </p>
+                {% endif %}
+
+                <p>
+                    <strong>Status:</strong>
+                    {{ result.get('status', result.get('detection_status')) }}
+                </p>
+
+                {% if result.get('similarity') is not none %}
+                    <p>
+                        <strong>Name Similarity:</strong>
+                        {{ (result.similarity * 100)|round(0)|int }}%
+                    </p>
+                {% endif %}
+
+                {% if result.get('content_changed') is not none %}
+                    <p>
+                        <strong>Content Changed:</strong>
+                        {{ "Yes" if result.content_changed else "No" }}
+                    </p>
+                {% endif %}
+
+                <br>
+
+                <p>
+                    <strong>Recommendation:</strong>
+                    {{ result.recommendation }}
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

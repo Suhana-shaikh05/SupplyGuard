@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Integrity Checker | SupplyGuard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .integrity-container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 25px;
+        }
+
+        .page-heading {
+            color: #245b91;
+            margin-bottom: 10px;
+        }
+
+        .page-description {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .integrity-card {
+            background: #ffffff;
+            border: 1px solid #dce8f5;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 12px rgba(30, 80, 130, 0.07);
+            margin-bottom: 25px;
+        }
+
+        .integrity-card h2,
+        .integrity-card h3 {
+            color: #245b91;
+            margin-bottom: 15px;
+        }
+
+        .integrity-card p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .integrity-card label {
+            display: block;
+            margin-top: 18px;
+            color: #334155;
+        }
+
+        .integrity-card input[type="file"] {
+            display: block;
+            width: 100%;
+            margin: 12px 0;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #cbdcf0;
+            border-radius: 7px;
+            background: #f5f9fe;
+        }
+
+        .integrity-button {
+            display: inline-block;
+            background: #4b91d1;
+            color: #ffffff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: 18px;
+        }
+
+        .integrity-button:hover {
+            background: #3478bd;
+        }
+
+        .hash-value {
+            background: #f5f9fe;
+            border: 1px solid #dce8f5;
+            border-radius: 7px;
+            padding: 13px;
+            color: #334155;
+            word-break: break-all;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+        }
+
+        .verified-status {
+            color: #247a58 !important;
+            font-weight: 700;
+        }
+
+        .warning-status {
+            color: #c0392b !important;
+            font-weight: 700;
+        }
+
+        .error-message {
+            color: #c0392b !important;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+
+        .logout-button {
+            background-color: #e8f0f8;
+            color: #315b7d;
+            border: 1px solid #cbdbea;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .logout-button:hover {
+            background-color: #dce9f5;
+        }
+
+        @media (max-width: 600px) {
+            .integrity-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- TOP NAVIGATION -->
+
+    <nav class="navbar">
+
+        <div class="nav-brand">SupplyGuard</div>
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('main.home') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('main.scanner') }}">
+                Dependency Scanner
+            </a>
+
+            <a href="{{ url_for('main.attack_simulator') }}">
+                Attack Simulator
+            </a>
+
+            <a href="{{ url_for('main.sbom') }}">
+                SBOM Manager
+            </a>
+
+            <a href="{{ url_for('main.integrity') }}" class="active">
+                Integrity Checker
+            </a>
+
+            <form action="{{ url_for('auth.logout') }}"
+                  method="POST"
+                  style="display: inline; margin: 0;">
+
+                <button type="submit" class="logout-button">
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </nav>
+
+    <main class="integrity-container">
+
+        <!-- PAGE INTRODUCTION -->
+
+        <h1 class="page-heading">
+            File Integrity Checker
+        </h1>
+
+        <p class="page-description">
+            Verify file integrity by comparing SHA-256
+            cryptographic hashes.
+        </p>
+
+        <!-- FILE COMPARISON FORM -->
+
+        <section class="integrity-card">
+
+            <h2>Compare Files</h2>
+
+            <p>
+                Select the original file and the current file
+                to check whether their contents have changed.
+            </p>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                <label for="original-file">
+                    <strong>Original File:</strong>
+                </label>
+
+                <input
+                    type="file"
+                    id="original-file"
+                    name="original_file"
+                    required
+                >
+
+                <label for="current-file">
+                    <strong>Current File:</strong>
+                </label>
+
+                <input
+                    type="file"
+                    id="current-file"
+                    name="current_file"
+                    required
+                >
+
+                <button type="submit" class="integrity-button">
+                    Compare File Integrity
+                </button>
+
+            </form>
+
+            {% if error %}
+
+                <p class="error-message">
+                    {{ error }}
+                </p>
+
+            {% endif %}
+
+        </section>
+
+        <!-- INTEGRITY COMPARISON RESULTS -->
+
+        {% if comparison %}
+
+        <section class="integrity-card">
+
+            <h2>Integrity Comparison Results</h2>
+
+            <p>
+                <strong>Original SHA-256:</strong>
+            </p>
+
+            <div class="hash-value">
+                {{ original_hash }}
+            </div>
+
+            <br>
+
+            <p>
+                <strong>Current SHA-256:</strong>
+            </p>
+
+            <div class="hash-value">
+                {{ current_hash }}
+            </div>
+
+            <br>
+
+            <h3>Comparison Status</h3>
+
+            {% if comparison.integrity == "Verified" %}
+
+                <h3 class="verified-status">
+                    {{ comparison.status }}
+                </h3>
+
+                <p>
+                    Both files have identical content.
+                </p>
+
+            {% else %}
+
+                <h3 class="warning-status">
+                    {{ comparison.status }}
+                </h3>
+
+                <p>
+                    The contents of the two files are different.
+                </p>
+
+            {% endif %}
+
+            <p>
+                <strong>Integrity:</strong>
+                {{ comparison.integrity }}
+            </p>
+
+        </section>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+</body>
+</html>
