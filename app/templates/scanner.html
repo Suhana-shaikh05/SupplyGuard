@@ -1,695 +1,696 @@
-﻿
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>SupplyGuard | Dependency Scanner</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-
-    <style>
-        .scan-upload {
-            background: white;
-            border: 1px solid #e6eaf0;
-            border-radius: 12px;
-            padding: 28px;
-            margin-bottom: 30px;
-        }
-
-        .scan-upload h2,
-        .results-panel h2 {
-            font-size: 18px;
-            margin-bottom: 9px;
-        }
-
-        .scan-upload > p,
-        .results-description {
-            color: #78869a;
-            font-size: 12px;
-            line-height: 1.7;
-            margin-bottom: 20px;
-        }
-
-        .upload-area {
-            background: #f8faff;
-            border: 2px dashed #cbd8eb;
-            border-radius: 10px;
-            padding: 30px 20px;
-            text-align: center;
-        }
-
-        .upload-icon {
-            font-size: 32px;
-            color: #3978e5;
-            margin-bottom: 12px;
-        }
-
-        .upload-area input[type="file"] {
-            display: block;
-            margin: 16px auto;
-            max-width: 100%;
-        }
-
-        .scan-button {
-            background: #3978e5;
-            color: white;
-            border: none;
-            border-radius: 7px;
-            padding: 12px 22px;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .scan-button:hover {
-            background: #2865cb;
-        }
-
-        .scan-error {
-            color: #c03939;
-            background: #fff1f1;
-            padding: 12px;
-            border-radius: 7px;
-            margin-top: 15px;
-            font-size: 12px;
-        }
-
-        .results-panel {
-            background: white;
-            border: 1px solid #e6eaf0;
-            border-radius: 12px;
-            padding: 25px;
-            margin-bottom: 28px;
-        }
-
-        .scan-summary {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px;
-            margin: 22px 0 28px;
-        }
-
-        .scan-summary-item {
-            background: #f7f9fc;
-            border: 1px solid #e8edf4;
-            border-radius: 9px;
-            padding: 17px;
-            overflow-wrap: anywhere;
-        }
-
-        .scan-summary-item p {
-            color: #78869a;
-            font-size: 11px;
-            margin-bottom: 8px;
-        }
-
-        .scan-summary-item strong {
-            font-size: 14px;
-            color: #1e293b;
-        }
-
-        .scanner-section-title {
-            font-size: 16px;
-            margin: 27px 0 8px;
-            color: #1e293b;
-        }
-
-        .scanner-section-description {
-            color: #78869a;
-            font-size: 11px;
-            line-height: 1.7;
-            margin-bottom: 16px;
-        }
-
-        .package-card {
-            margin-top: 15px;
-            padding: 20px;
-            border: 1px solid #e6eaf0;
-            border-radius: 10px;
-            background: #fff;
-        }
-
-        .package-card h3 {
-            color: #1e293b;
-            font-size: 15px;
-            margin-bottom: 15px;
-            overflow-wrap: anywhere;
-        }
-
-        .package-details p {
-            margin: 10px 0;
-            color: #66758a;
-            font-size: 12px;
-            overflow-wrap: anywhere;
-        }
-
-        .package-details strong {
-            color: #34445a;
-        }
-
-        .risk-label,
-        .resolution-status {
-            font-weight: 700;
-        }
-
-        .risk-high {
-            color: #dc5353;
-        }
-
-        .risk-medium {
-            color: #d58a29;
-        }
-
-        .risk-low {
-            color: #8163d8;
-        }
-
-        .risk-safe {
-            color: #269b70;
-        }
-
-        .resolution-success {
-            color: #16803c;
-        }
-
-        .resolution-failed {
-            color: #b42318;
-        }
-
-        .resolution-pinned {
-            color: #3978a8;
-        }
-
-        .vulnerability-section {
-            margin-top: 22px;
-            padding-top: 18px;
-            border-top: 1px solid #e8edf4;
-        }
-
-        .vulnerability-section h3 {
-            font-size: 14px;
-            margin-bottom: 10px;
-        }
-
-        .vulnerability-section > p {
-            font-size: 11px;
-            color: #78869a;
-        }
-
-        .vulnerability-item {
-            border: 1px solid #e6eaf0;
-            border-radius: 8px;
-            margin-top: 12px;
-            background: #f9fbfe;
-            overflow: hidden;
-        }
-
-        .vulnerability-item summary {
-            padding: 14px;
-            cursor: pointer;
-            color: #34445a;
-            font-size: 12px;
-            font-weight: 600;
-            overflow-wrap: anywhere;
-        }
-
-        .vulnerability-content {
-            padding: 16px;
-            border-top: 1px solid #e6eaf0;
-            overflow-wrap: anywhere;
-        }
-
-        .vulnerability-content p {
-            margin: 10px 0;
-            font-size: 12px;
-            line-height: 1.7;
-            color: #66758a;
-        }
-
-        .info-label {
-            font-weight: 700;
-            color: #34445a !important;
-        }
-
-        .info-list {
-            margin: 8px 0 15px 22px;
-            color: #66758a;
-            font-size: 12px;
-            line-height: 1.8;
-        }
-
-        .empty-info {
-            color: #8995a5 !important;
-            font-style: italic;
-        }
-
-        .invalid-section {
-            margin-top: 25px;
-            padding: 18px;
-            border: 1px solid #f0d4d4;
-            border-radius: 9px;
-            background: #fff8f8;
-        }
-
-        .invalid-section h3 {
-            color: #b42318;
-            font-size: 15px;
-            margin-bottom: 12px;
-        }
-
-        .invalid-item {
-            color: #b42318;
-            font-size: 12px;
-            margin-top: 10px;
-            overflow-wrap: anywhere;
-        }
-
-        .resolution-error {
-            color: #b42318 !important;
-        }
-
-        @media (max-width: 600px) {
-            .scan-summary {
-                grid-template-columns: 1fr;
-            }
-
-            .scan-upload,
-            .results-panel {
-                padding: 18px;
-            }
-        }
-    </style>
-
-</head>
-
-<body class="sg-body">
-
-<div class="sg-layout">
-
-    <!-- SHARED SIDEBAR -->
-    {% include 'partials/sidebar.html' %}
-
-    <!-- MAIN CONTENT -->
-    <main class="sg-main">
-
-        <header class="sg-page-header">
-
-            <div>
-                <p class="sg-eyebrow">MONITOR / DEPENDENCIES</p>
-
-                <h1>Dependency Scanner</h1>
-
-                <p class="sg-subtitle">
-                    Analyse project dependencies, identify vulnerabilities
-                    and detect suspicious package names.
-                </p>
-            </div>
-
-        </header>
-
-        <!-- UPLOAD SECTION -->
-        <section class="scan-upload">
-
-            <h2>Scan your project dependencies</h2>
-
-            <p>
-                Upload your requirements.txt file to analyse package
-                versions, known vulnerabilities and supply chain risks.
-            </p>
-
-            <form method="POST" enctype="multipart/form-data">
-
-                <div class="upload-area">
-
-                    <div class="upload-icon">⇧</div>
-
-                    <h3>Select Requirements File</h3>
-
-                    <p class="scanner-section-description">
-                        Choose your project's requirements.txt file.
-                    </p>
-
-                    <input
-                        type="file"
-                        name="requirements_file"
-                        accept=".txt"
-                        required
-                    >
-
-                    <button type="submit" class="scan-button">
-                        Start Security Scan →
-                    </button>
-
-                </div>
-
-            </form>
-
-            {% if error %}
-                <p class="scan-error">{{ error }}</p>
-            {% endif %}
-
-        </section>
-
-        <!-- SCAN RESULTS -->
-        {% if results %}
-
-        <section class="results-panel">
-
-            <p class="sg-eyebrow">ANALYSIS COMPLETE</p>
-
-            <h2>Security Scan Results</h2>
-
-            <p class="results-description">
-                Detailed security analysis of the uploaded project.
-            </p>
-
-            <div class="scan-summary">
-
-                <div class="scan-summary-item">
-                    <p>Scanned File</p>
-                    <strong>{{ filename }}</strong>
-                </div>
-
-                <div class="scan-summary-item">
-                    <p>Total Packages</p>
-                    <strong>{{ results.total_packages }}</strong>
-                </div>
-
-            </div>
-
-            <!-- DEPENDENCY RESOLUTION -->
-            {% if results.dependency_resolutions %}
-
-            <h3 class="scanner-section-title">
-                Automatic Dependency Resolution
-            </h3>
-
-            <p class="scanner-section-description">
-                SupplyGuard checks package version requirements
-                and selects compatible stable versions automatically.
-            </p>
-
-            {% for item in results.dependency_resolutions %}
-
-            <div class="package-card">
-
-                <h3>{{ item.package }}</h3>
-
-                <div class="package-details">
-
-                    <p>
-                        <strong>Requested Version:</strong>
-                        {{ item.requested_version or "Not specified" }}
-                    </p>
-
-                    <p>
-                        <strong>Selected Version:</strong>
-                        {{ item.version or "Not available" }}
-                    </p>
-
-                    <p>
-                        <strong>Resolution Status:</strong>
-
-                        <span class="resolution-status
-                            {% if item.status == 'Resolved' %}
-                                resolution-success
-                            {% elif item.status == 'Resolution failed' %}
-                                resolution-failed
-                            {% else %}
-                                resolution-pinned
-                            {% endif %}">
-                            {{ item.status }}
-                        </span>
-                    </p>
-
-                    {% if item.source %}
-                    <p>
-                        <strong>Source:</strong> {{ item.source }}
-                    </p>
-                    {% endif %}
-
-                    {% if item.error %}
-                    <p class="resolution-error">
-                        <strong>Failure Reason:</strong> {{ item.error }}
-                    </p>
-                    {% endif %}
-
-                </div>
-
-            </div>
-
-            {% endfor %}
-            {% endif %}
-
-            <!-- PACKAGE ANALYSIS -->
-            <h3 class="scanner-section-title">Package Analysis</h3>
-
-            <p class="scanner-section-description">
-                Individual package vulnerability and risk assessment.
-            </p>
-
-            {% for item in results.results %}
-
-            <div class="package-card">
-
-                <h3>{{ item.package }}</h3>
-
-                <div class="package-details">
-
-                    <p>
-                        <strong>Version:</strong> {{ item.version }}
-                    </p>
-
-                    <p>
-                        <strong>Vulnerability Status:</strong>
-                        {{ item.vulnerability_status }}
-                    </p>
-
-                    <p>
-                        <strong>Typosquatting Status:</strong>
-                        {{ item.typosquatting_status }}
-                    </p>
-
-                    <p>
-                        <strong>Risk Score:</strong>
-                        {{ item.risk_score }}/100
-                    </p>
-
-                    <p>
-                        <strong>Risk Level:</strong>
-
-                        <span class="risk-label
-                            {% if item.risk_level == 'High' %}
-                                risk-high
-                            {% elif item.risk_level == 'Medium' %}
-                                risk-medium
-                            {% elif item.risk_level == 'Low' %}
-                                risk-low
-                            {% else %}
-                                risk-safe
-                            {% endif %}">
-                            {{ item.risk_level }}
-                        </span>
-                    </p>
-
-                </div>
-
-                <!-- RISK REASONS -->
-                <p class="info-label">Risk Assessment Reasons:</p>
-
-                <ul class="info-list">
-
-                    {% for reason in item.reasons %}
-                        <li>{{ reason }}</li>
-                    {% else %}
-                        <li>No additional reasons available.</li>
-                    {% endfor %}
-
-                </ul>
-
-                <!-- VULNERABILITIES -->
-                {% if item.vulnerabilities %}
-
-                <div class="vulnerability-section">
-
-                    <h3>Detected Vulnerabilities</h3>
-
-                    <p>
-                        Total detected records:
-                        <strong>{{ item.vulnerabilities|length }}</strong>
-                    </p>
-
-                    {% for vulnerability in item.vulnerabilities %}
-
-                    <details class="vulnerability-item">
-
-                        <summary>
-                            {{ vulnerability.id }} - {{ vulnerability.summary }}
-                        </summary>
-
-                        <div class="vulnerability-content">
-
-                            <p>
-                                <span class="info-label">Vulnerability ID:</span>
-                                {{ vulnerability.id }}
-                            </p>
-
-                            <p class="info-label">Description:</p>
-
-                            {% if vulnerability.details %}
-                                <p>{{ vulnerability.details }}</p>
-                            {% else %}
-                                <p class="empty-info">
-                                    No additional description available.
-                                </p>
-                            {% endif %}
-
-                            <p class="info-label">Related Identifiers:</p>
-
-                            {% if vulnerability.aliases %}
-                                <ul class="info-list">
-                                    {% for alias in vulnerability.aliases %}
-                                        <li>{{ alias }}</li>
-                                    {% endfor %}
-                                </ul>
-                            {% else %}
-                                <p class="empty-info">
-                                    No related identifiers available.
-                                </p>
-                            {% endif %}
-
-                            <p class="info-label">Affected Versions:</p>
-
-                            {% if vulnerability.affected_versions %}
-                                <ul class="info-list">
-                                    {% for version in vulnerability.affected_versions %}
-                                        <li>{{ version }}</li>
-                                    {% endfor %}
-                                </ul>
-                            {% else %}
-                                <p class="empty-info">
-                                    Specific affected versions were not listed.
-                                </p>
-                            {% endif %}
-
-                            <p class="info-label">Available Fixed Versions:</p>
-
-                            {% if vulnerability.fixed_versions %}
-                                <ul class="info-list">
-                                    {% for version in vulnerability.fixed_versions %}
-                                        <li>{{ version }}</li>
-                                    {% endfor %}
-                                </ul>
-                            {% else %}
-                                <p class="empty-info">
-                                    No fixed version information available.
-                                </p>
-                            {% endif %}
-
-                            {% if vulnerability.affected_ranges %}
-
-                            <p class="info-label">Affected Version Ranges:</p>
-
-                            {% for version_range in vulnerability.affected_ranges %}
-
-                            <div style="margin-top: 10px;">
-
-                                <p>
-                                    <strong>Range Type:</strong>
-                                    {{ version_range.type }}
-                                </p>
-
-                                {% if version_range.events %}
-
-                                <ul class="info-list">
-
-                                    {% for event in version_range.events %}
-
-                                    <li>
-
-                                        {% if event.introduced is defined %}
-                                            Introduced: {{ event.introduced }}
-                                        {% endif %}
-
-                                        {% if event.fixed is defined %}
-                                            Fixed: {{ event.fixed }}
-                                        {% endif %}
-
-                                        {% if event.last_affected is defined %}
-                                            Last affected: {{ event.last_affected }}
-                                        {% endif %}
-
-                                        {% if event.limit is defined %}
-                                            Limit: {{ event.limit }}
-                                        {% endif %}
-
-                                    </li>
-
-                                    {% endfor %}
-
-                                </ul>
-
-                                {% endif %}
-
-                            </div>
-
-                            {% endfor %}
-                            {% endif %}
-
-                        </div>
-
-                    </details>
-
-                    {% endfor %}
-
-                </div>
-
-                {% endif %}
-
-            </div>
-
-            {% endfor %}
-
-            <!-- INVALID REQUIREMENTS -->
-            {% if results.invalid_requirements %}
-
-            <div class="invalid-section">
-
-                <h3>Invalid Requirements</h3>
-
-                {% for invalid_item in results.invalid_requirements %}
-
-                <p class="invalid-item">
-
-                    <strong>Line {{ invalid_item.line }}:</strong>
-
-                    {{ invalid_item.content }}
-
-                    - {{ invalid_item.error }}
-
-                </p>
-
-                {% endfor %}
-
-            </div>
-
-            {% endif %}
-
-        </section>
-
-        {% endif %}
-
-        <footer class="sg-footer">
-            SupplyGuard · Dependency Security Analysis
-        </footer>
-
-    </main>
-
-</div>
-
-</body>
-</html>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SupplyGuard | Dependency Scanner</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .scan-upload {
+            background: white;
+            border: 1px solid #e6eaf0;
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 30px;
+        }
+
+        .scan-upload h2,
+        .results-panel h2 {
+            font-size: 18px;
+            margin-bottom: 9px;
+        }
+
+        .scan-upload > p,
+        .results-description {
+            color: #78869a;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .upload-area {
+            background: #f8faff;
+            border: 2px dashed #cbd8eb;
+            border-radius: 10px;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .upload-icon {
+            font-size: 32px;
+            color: #3978e5;
+            margin-bottom: 12px;
+        }
+
+        .upload-area input[type="file"] {
+            display: block;
+            margin: 16px auto;
+            max-width: 100%;
+        }
+
+        .scan-button {
+            background: #3978e5;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            padding: 12px 22px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .scan-button:hover {
+            background: #2865cb;
+        }
+
+        .scan-error {
+            color: #c03939;
+            background: #fff1f1;
+            padding: 12px;
+            border-radius: 7px;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+
+        .results-panel {
+            background: white;
+            border: 1px solid #e6eaf0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 28px;
+        }
+
+        .scan-summary {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+            margin: 22px 0 28px;
+        }
+
+        .scan-summary-item {
+            background: #f7f9fc;
+            border: 1px solid #e8edf4;
+            border-radius: 9px;
+            padding: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .scan-summary-item p {
+            color: #78869a;
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+
+        .scan-summary-item strong {
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .scanner-section-title {
+            font-size: 16px;
+            margin: 27px 0 8px;
+            color: #1e293b;
+        }
+
+        .scanner-section-description {
+            color: #78869a;
+            font-size: 11px;
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .package-card {
+            margin-top: 15px;
+            padding: 20px;
+            border: 1px solid #e6eaf0;
+            border-radius: 10px;
+            background: #fff;
+        }
+
+        .package-card h3 {
+            color: #1e293b;
+            font-size: 15px;
+            margin-bottom: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .package-details p {
+            margin: 10px 0;
+            color: #66758a;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .package-details strong {
+            color: #34445a;
+        }
+
+        .risk-label,
+        .resolution-status {
+            font-weight: 700;
+        }
+
+        .risk-high {
+            color: #dc5353;
+        }
+
+        .risk-medium {
+            color: #d58a29;
+        }
+
+        .risk-low {
+            color: #8163d8;
+        }
+
+        .risk-safe {
+            color: #269b70;
+        }
+
+        .resolution-success {
+            color: #16803c;
+        }
+
+        .resolution-failed {
+            color: #b42318;
+        }
+
+        .resolution-pinned {
+            color: #3978a8;
+        }
+
+        .vulnerability-section {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #e8edf4;
+        }
+
+        .vulnerability-section h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .vulnerability-section > p {
+            font-size: 11px;
+            color: #78869a;
+        }
+
+        .vulnerability-item {
+            border: 1px solid #e6eaf0;
+            border-radius: 8px;
+            margin-top: 12px;
+            background: #f9fbfe;
+            overflow: hidden;
+        }
+
+        .vulnerability-item summary {
+            padding: 14px;
+            cursor: pointer;
+            color: #34445a;
+            font-size: 12px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .vulnerability-content {
+            padding: 16px;
+            border-top: 1px solid #e6eaf0;
+            overflow-wrap: anywhere;
+        }
+
+        .vulnerability-content p {
+            margin: 10px 0;
+            font-size: 12px;
+            line-height: 1.7;
+            color: #66758a;
+        }
+
+        .info-label {
+            font-weight: 700;
+            color: #34445a !important;
+        }
+
+        .info-list {
+            margin: 8px 0 15px 22px;
+            color: #66758a;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .empty-info {
+            color: #8995a5 !important;
+            font-style: italic;
+        }
+
+        .invalid-section {
+            margin-top: 25px;
+            padding: 18px;
+            border: 1px solid #f0d4d4;
+            border-radius: 9px;
+            background: #fff8f8;
+        }
+
+        .invalid-section h3 {
+            color: #b42318;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .invalid-item {
+            color: #b42318;
+            font-size: 12px;
+            margin-top: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .resolution-error {
+            color: #b42318 !important;
+        }
+
+        @media (max-width: 600px) {
+            .scan-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .scan-upload,
+            .results-panel {
+                padding: 18px;
+            }
+        }
+    </style>
+
+    {% include 'partials/pwa.html' %}
+</head>
+
+<body class="sg-body">
+
+<div class="sg-layout">
+
+    <!-- SHARED SIDEBAR -->
+    {% include 'partials/sidebar.html' %}
+
+    <!-- MAIN CONTENT -->
+    <main class="sg-main">
+
+        <header class="sg-page-header">
+
+            <div>
+                <p class="sg-eyebrow">MONITOR / DEPENDENCIES</p>
+
+                <h1>Dependency Scanner</h1>
+
+                <p class="sg-subtitle">
+                    Analyse project dependencies, identify vulnerabilities
+                    and detect suspicious package names.
+                </p>
+            </div>
+
+        </header>
+
+        <!-- UPLOAD SECTION -->
+        <section class="scan-upload">
+
+            <h2>Scan your project dependencies</h2>
+
+            <p>
+                Upload your requirements.txt file to analyse package
+                versions, known vulnerabilities and supply chain risks.
+            </p>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                <div class="upload-area">
+
+                    <div class="upload-icon">?</div>
+
+                    <h3>Select Requirements File</h3>
+
+                    <p class="scanner-section-description">
+                        Choose your project's requirements.txt file.
+                    </p>
+
+                    <input
+                        type="file"
+                        name="requirements_file"
+                        accept=".txt"
+                        required
+                    >
+
+                    <button type="submit" class="scan-button">
+                        Start Security Scan ?
+                    </button>
+
+                </div>
+
+            </form>
+
+            {% if error %}
+                <p class="scan-error">{{ error }}</p>
+            {% endif %}
+
+        </section>
+
+        <!-- SCAN RESULTS -->
+        {% if results %}
+
+        <section class="results-panel">
+
+            <p class="sg-eyebrow">ANALYSIS COMPLETE</p>
+
+            <h2>Security Scan Results</h2>
+
+            <p class="results-description">
+                Detailed security analysis of the uploaded project.
+            </p>
+
+            <div class="scan-summary">
+
+                <div class="scan-summary-item">
+                    <p>Scanned File</p>
+                    <strong>{{ filename }}</strong>
+                </div>
+
+                <div class="scan-summary-item">
+                    <p>Total Packages</p>
+                    <strong>{{ results.total_packages }}</strong>
+                </div>
+
+            </div>
+
+            <!-- DEPENDENCY RESOLUTION -->
+            {% if results.dependency_resolutions %}
+
+            <h3 class="scanner-section-title">
+                Automatic Dependency Resolution
+            </h3>
+
+            <p class="scanner-section-description">
+                SupplyGuard checks package version requirements
+                and selects compatible stable versions automatically.
+            </p>
+
+            {% for item in results.dependency_resolutions %}
+
+            <div class="package-card">
+
+                <h3>{{ item.package }}</h3>
+
+                <div class="package-details">
+
+                    <p>
+                        <strong>Requested Version:</strong>
+                        {{ item.requested_version or "Not specified" }}
+                    </p>
+
+                    <p>
+                        <strong>Selected Version:</strong>
+                        {{ item.version or "Not available" }}
+                    </p>
+
+                    <p>
+                        <strong>Resolution Status:</strong>
+
+                        <span class="resolution-status
+                            {% if item.status == 'Resolved' %}
+                                resolution-success
+                            {% elif item.status == 'Resolution failed' %}
+                                resolution-failed
+                            {% else %}
+                                resolution-pinned
+                            {% endif %}">
+                            {{ item.status }}
+                        </span>
+                    </p>
+
+                    {% if item.source %}
+                    <p>
+                        <strong>Source:</strong> {{ item.source }}
+                    </p>
+                    {% endif %}
+
+                    {% if item.error %}
+                    <p class="resolution-error">
+                        <strong>Failure Reason:</strong> {{ item.error }}
+                    </p>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+            {% endif %}
+
+            <!-- PACKAGE ANALYSIS -->
+            <h3 class="scanner-section-title">Package Analysis</h3>
+
+            <p class="scanner-section-description">
+                Individual package vulnerability and risk assessment.
+            </p>
+
+            {% for item in results.results %}
+
+            <div class="package-card">
+
+                <h3>{{ item.package }}</h3>
+
+                <div class="package-details">
+
+                    <p>
+                        <strong>Version:</strong> {{ item.version }}
+                    </p>
+
+                    <p>
+                        <strong>Vulnerability Status:</strong>
+                        {{ item.vulnerability_status }}
+                    </p>
+
+                    <p>
+                        <strong>Typosquatting Status:</strong>
+                        {{ item.typosquatting_status }}
+                    </p>
+
+                    <p>
+                        <strong>Risk Score:</strong>
+                        {{ item.risk_score }}/100
+                    </p>
+
+                    <p>
+                        <strong>Risk Level:</strong>
+
+                        <span class="risk-label
+                            {% if item.risk_level == 'High' %}
+                                risk-high
+                            {% elif item.risk_level == 'Medium' %}
+                                risk-medium
+                            {% elif item.risk_level == 'Low' %}
+                                risk-low
+                            {% else %}
+                                risk-safe
+                            {% endif %}">
+                            {{ item.risk_level }}
+                        </span>
+                    </p>
+
+                </div>
+
+                <!-- RISK REASONS -->
+                <p class="info-label">Risk Assessment Reasons:</p>
+
+                <ul class="info-list">
+
+                    {% for reason in item.reasons %}
+                        <li>{{ reason }}</li>
+                    {% else %}
+                        <li>No additional reasons available.</li>
+                    {% endfor %}
+
+                </ul>
+
+                <!-- VULNERABILITIES -->
+                {% if item.vulnerabilities %}
+
+                <div class="vulnerability-section">
+
+                    <h3>Detected Vulnerabilities</h3>
+
+                    <p>
+                        Total detected records:
+                        <strong>{{ item.vulnerabilities|length }}</strong>
+                    </p>
+
+                    {% for vulnerability in item.vulnerabilities %}
+
+                    <details class="vulnerability-item">
+
+                        <summary>
+                            {{ vulnerability.id }} - {{ vulnerability.summary }}
+                        </summary>
+
+                        <div class="vulnerability-content">
+
+                            <p>
+                                <span class="info-label">Vulnerability ID:</span>
+                                {{ vulnerability.id }}
+                            </p>
+
+                            <p class="info-label">Description:</p>
+
+                            {% if vulnerability.details %}
+                                <p>{{ vulnerability.details }}</p>
+                            {% else %}
+                                <p class="empty-info">
+                                    No additional description available.
+                                </p>
+                            {% endif %}
+
+                            <p class="info-label">Related Identifiers:</p>
+
+                            {% if vulnerability.aliases %}
+                                <ul class="info-list">
+                                    {% for alias in vulnerability.aliases %}
+                                        <li>{{ alias }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="empty-info">
+                                    No related identifiers available.
+                                </p>
+                            {% endif %}
+
+                            <p class="info-label">Affected Versions:</p>
+
+                            {% if vulnerability.affected_versions %}
+                                <ul class="info-list">
+                                    {% for version in vulnerability.affected_versions %}
+                                        <li>{{ version }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="empty-info">
+                                    Specific affected versions were not listed.
+                                </p>
+                            {% endif %}
+
+                            <p class="info-label">Available Fixed Versions:</p>
+
+                            {% if vulnerability.fixed_versions %}
+                                <ul class="info-list">
+                                    {% for version in vulnerability.fixed_versions %}
+                                        <li>{{ version }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="empty-info">
+                                    No fixed version information available.
+                                </p>
+                            {% endif %}
+
+                            {% if vulnerability.affected_ranges %}
+
+                            <p class="info-label">Affected Version Ranges:</p>
+
+                            {% for version_range in vulnerability.affected_ranges %}
+
+                            <div style="margin-top: 10px;">
+
+                                <p>
+                                    <strong>Range Type:</strong>
+                                    {{ version_range.type }}
+                                </p>
+
+                                {% if version_range.events %}
+
+                                <ul class="info-list">
+
+                                    {% for event in version_range.events %}
+
+                                    <li>
+
+                                        {% if event.introduced is defined %}
+                                            Introduced: {{ event.introduced }}
+                                        {% endif %}
+
+                                        {% if event.fixed is defined %}
+                                            Fixed: {{ event.fixed }}
+                                        {% endif %}
+
+                                        {% if event.last_affected is defined %}
+                                            Last affected: {{ event.last_affected }}
+                                        {% endif %}
+
+                                        {% if event.limit is defined %}
+                                            Limit: {{ event.limit }}
+                                        {% endif %}
+
+                                    </li>
+
+                                    {% endfor %}
+
+                                </ul>
+
+                                {% endif %}
+
+                            </div>
+
+                            {% endfor %}
+                            {% endif %}
+
+                        </div>
+
+                    </details>
+
+                    {% endfor %}
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+            <!-- INVALID REQUIREMENTS -->
+            {% if results.invalid_requirements %}
+
+            <div class="invalid-section">
+
+                <h3>Invalid Requirements</h3>
+
+                {% for invalid_item in results.invalid_requirements %}
+
+                <p class="invalid-item">
+
+                    <strong>Line {{ invalid_item.line }}:</strong>
+
+                    {{ invalid_item.content }}
+
+                    - {{ invalid_item.error }}
+
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        {% endif %}
+
+        <footer class="sg-footer">
+            SupplyGuard · Dependency Security Analysis
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

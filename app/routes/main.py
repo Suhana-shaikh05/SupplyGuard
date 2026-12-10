@@ -40,6 +40,20 @@ from app.services.integrity_checker import (
 
 
 main = Blueprint("main", __name__)
+# ==========================================
+# PROGRESSIVE WEB APP (PWA)
+# ==========================================
+
+@main.route("/service-worker.js")
+def service_worker():
+    return send_from_directory(
+        current_app.static_folder,
+        "service-worker.js",
+        mimetype="application/javascript"
+    )
+
+
+# ==========================================
 
 
 # ==========================================

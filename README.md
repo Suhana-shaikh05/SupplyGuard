@@ -7,6 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-Web%20Framework-black?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![CycloneDX](https://img.shields.io/badge/SBOM-CycloneDX%201.6-5A45FF)](https://cyclonedx.org/)
+[![PWA](https://img.shields.io/badge/PWA-Installable-success)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
 [![Tests](https://img.shields.io/badge/Tests-74%20Passed-success?logo=pytest&logoColor=white)](https://github.com/Suhana-shaikh05/SupplyGuard)
 
 ---
@@ -32,6 +33,42 @@ The project is designed as an educational and defensive platform to help users u
 | 👤 **User Authentication** | Supports user registration, login, session-based authentication, and protected dashboard access. |
 | 📊 **Security Dashboard** | Displays scan statistics, recent scan activity, and navigation to the platform's security modules. |
 | 📄 **Security Report** | Generates a consolidated security report based on dependency analysis and project risk results. |
+| 📱 **Progressive Web App (PWA)** | Supports installation as a desktop or supported mobile browser application using a web app manifest, custom icons, and a service worker. |
+
+## 📱 Progressive Web App (PWA)
+
+SupplyGuard supports installation as a Progressive Web App (PWA), providing an application-like experience through supported web browsers.
+
+### PWA Features
+
+- Installable application experience.
+- Custom application name and branding.
+- Web app manifest configuration.
+- Service worker registration.
+- Custom 192 × 192 and 512 × 512 application icons.
+- Standalone display mode.
+- Basic caching of selected static resources.
+- Desktop installation support through compatible browsers.
+
+### PWA Installation
+
+1. Start the Flask application.
+2. Open SupplyGuard in Google Chrome or another supported browser.
+3. Open the browser's installation option.
+4. Select **Install SupplyGuard**.
+5. Launch SupplyGuard from the installed application shortcut.
+
+### PWA Technical Components
+
+| Component | Purpose |
+|---|---|
+| `manifest.json` | Defines application name, icons, display mode, theme colour, and start URL. |
+| `service-worker.js` | Registers the service worker and handles basic static resource caching. |
+| `pwa.html` | Connects the manifest and service worker to application pages. |
+| `icon-192.png` | Application icon for supported installation contexts. |
+| `icon-512.png` | High-resolution application icon. |
+
+**PWA Limitations:** SupplyGuard currently requires its Flask server to be running. The service worker caches selected static resources only. Dynamic dashboard features, security scans, file uploads, and other server-side operations require an active connection to the Flask application. Online installation on other devices requires HTTPS hosting.
 
 ## 🧩 System Workflow
 
@@ -76,13 +113,14 @@ flowchart TD
 | Flask | Backend web framework |
 | HTML5 | Web page structure |
 | CSS3 | User interface and styling |
-| JavaScript | Frontend interactions |
+| JavaScript | Frontend interactions and service worker |
 | SQLite | Database storage |
 | Pytest | Automated testing |
 | OSV API | Known vulnerability information |
 | PyPI JSON API | Python package version information |
 | CycloneDX | SBOM format |
 | SHA-256 | File integrity verification |
+| PWA | Installable web application support |
 | Git and GitHub | Version control and project hosting |
 
 ## 📁 Project Structure
@@ -119,11 +157,17 @@ SupplyGuard/
 │   │   └── vulnerability_checker.py
 │   │
 │   ├── static/
+│   │   ├── icons/
+│   │   │   ├── icon-192.png
+│   │   │   └── icon-512.png
+│   │   ├── manifest.json
+│   │   ├── service-worker.js
 │   │   └── style.css
 │   │
 │   └── templates/
 │       ├── partials/
-│       │   └── sidebar.html
+│       │   ├── sidebar.html
+│       │   └── pwa.html
 │       ├── index.html
 │       ├── login.html
 │       ├── register.html
@@ -153,6 +197,7 @@ SupplyGuard/
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── run.py
+├── start_supplyguard.bat
 ├── README.md
 └── .gitignore
 ```
@@ -223,6 +268,18 @@ http://127.0.0.1:5000/
 
 Register a user account or log in to access the SupplyGuard dashboard and its security modules.
 
+### Windows Desktop Launcher
+
+Windows users can also launch SupplyGuard using:
+
+```text
+start_supplyguard.bat
+```
+
+The launcher activates the virtual environment and starts the Flask application.
+
+**Note:** The Flask server must remain running while using the local application.
+
 ## 🧪 Testing
 
 SupplyGuard uses Pytest for automated testing of its security services and application logic.
@@ -280,6 +337,8 @@ SupplyGuard is an educational demonstration platform. The following limitations 
 - File integrity checking compares uploaded files using SHA-256; it does not continuously monitor a repository.
 - SBOM validation checks the generated document's structure and CycloneDX compliance. A valid SBOM does not guarantee that its components are secure.
 - Risk scores are project-defined and should not replace a professional security assessment.
+- PWA caching covers selected static resources only. Dynamic application functionality requires the Flask server.
+- The application has not yet been deployed to a public hosting provider.
 
 ## 🚀 Future Enhancements
 
@@ -294,6 +353,7 @@ Potential improvements for future versions include:
 - Improved security report exports.
 - Role-based access control.
 - Deployment using a production-ready server and hardened configuration.
+- Improved offline support for selected application features.
 
 ## 🎯 Project Objective
 
