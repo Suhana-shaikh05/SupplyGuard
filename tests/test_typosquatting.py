@@ -1,22 +1,44 @@
 
-from app.services.typosquatting_detector import check_typosquatting
+from app.services.typosquatting_detector import (
+    check_typosquatting,
+    normalize_name
+)
 
 
-test_packages = [
-    "requests",
-    "reqeusts",
-    "flask",
-    "flaskk",
-    "numpyy",
-    "unknownpackage"
-]
+def test_trusted_package():
+    result = check_typosquatting("requests")
 
-print("\n========== SUPPLYGUARD TYPOSQUATTING SCAN ==========")
+    assert result["package"] == "requests"
+    assert result["status"] == "Trusted package name"
+    assert result["similar_to"] == "requests"
+    assert result["similarity"] == 1.0
 
-for package in test_packages:
-    result = check_typosquatting(package)
 
-    print("\nPackage:", result["package"])
-    print("Status:", result["status"])
-    print("Similar to:", result["similar_to"])
-    print("Similarity:", result["similarity"])
+def test_suspicious_package_name():
+    result = check_typosquatting("reqeusts")
+
+    assert result["status"] == "Suspicious package name"
+    assert result["similar_to"] == "requests"
+    assert result["similarity"] >= 0.80
+
+
+def test_unknown_package_name():
+    result = check_typosquatting("unknownpackage")
+
+    assert result["status"] == "No close name match found"
+    assert result["similar_to"] is None
+    assert result["similarity"] == 0.0
+
+
+def test_package_name_normalization():
+    assert normalize_name("my-package") == "mypackage"
+    assert normalize_name("my_package") == "mypackage"
+    assert normalize_name("my.package") == "mypackage"
+
+
+def test_trusted_package_with_different_formatting():
+    result = check_typosquatting("scikit_learn")
+
+    assert result["status"] == "Trusted package name"
+    assert result["similar_to"] == "scikit-learn"
+    assert result["similarity"] == 1.0

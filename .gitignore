@@ -1,11 +1,49 @@
-
+# Python virtual environment
 venv/
+.venv/
+
+# Python cache files
 __pycache__/
-*.pyc
-instance/
+*.py[cod]
+*$py.class
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Flask instance and local database
+instance/
+*.sqlite
+*.sqlite3
+*.db
+
+# Pytest cache and coverage
 .pytest_cache/
+.coverage
+htmlcov/
 
 # Runtime-generated uploads and reports
 uploads/*
 reports/*
+
+# Local testing files
+/test_requirements*.txt
+/original_requirements.txt
+/modified_requirements.txt
+
+# Backup files
+app/services/security_scanner_backup.py
+app/static/style_backup.css
+*.bak
+
+# IDE files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log

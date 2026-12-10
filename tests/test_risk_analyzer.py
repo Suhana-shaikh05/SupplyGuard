@@ -1,52 +1,72 @@
 
 from app.services.risk_analyzer import calculate_risk
 
-# Test case 1: Safe package
-vulnerability_1 = {
-    "package": "flask",
-    "status": "No known vulnerabilities found"
-}
 
-typosquatting_1 = {
-    "status": "Trusted package name"
-}
+def test_safe_package():
+    vulnerability = {
+        "package": "flask",
+        "status": "No known vulnerabilities found"
+    }
 
-# Test case 2: Suspicious package
-vulnerability_2 = {
-    "package": "reqeusts",
-    "status": "Needs exact version"
-}
-
-typosquatting_2 = {
-    "status": "Suspicious package name"
-}
-
-# Test case 3: Vulnerable package
-vulnerability_3 = {
-    "package": "example",
-    "status": "Vulnerable"
-}
-
-typosquatting_3 = {
-    "status": "No close name match found"
-}
-
-test_cases = [
-    (vulnerability_1, typosquatting_1),
-    (vulnerability_2, typosquatting_2),
-    (vulnerability_3, typosquatting_3)
-]
-
-print("\n========== SUPPLYGUARD RISK ANALYSIS ==========")
-
-for vulnerability, typosquatting in test_cases:
+    typosquatting = {
+        "status": "Trusted package name"
+    }
 
     result = calculate_risk(vulnerability, typosquatting)
 
-    print("\nPackage:", result["package"])
-    print("Risk Score:", result["risk_score"], "/ 100")
-    print("Risk Level:", result["risk_level"])
-    print("Reasons:")
+    assert result["package"] == "flask"
+    assert result["risk_score"] == 0
+    assert result["risk_level"] == "Safe"
+    assert "No issues detected by current checks" in result["reasons"]
 
-    for reason in result["reasons"]:
-        print("-", reason)
+
+def test_suspicious_package():
+    vulnerability = {
+        "package": "reqeusts",
+        "status": "Needs exact version"
+    }
+
+    typosquatting = {
+        "status": "Suspicious package name"
+    }
+
+    result = calculate_risk(vulnerability, typosquatting)
+
+    assert result["package"] == "reqeusts"
+    assert result["risk_score"] == 60
+    assert result["risk_level"] == "Medium"
+    assert len(result["reasons"]) == 2
+
+
+def test_vulnerable_package():
+    vulnerability = {
+        "package": "example",
+        "status": "Vulnerable"
+    }
+
+    typosquatting = {
+        "status": "No close name match found"
+    }
+
+    result = calculate_risk(vulnerability, typosquatting)
+
+    assert result["package"] == "example"
+    assert result["risk_score"] == 60
+    assert result["risk_level"] == "Medium"
+    assert len(result["reasons"]) == 2
+
+
+def test_risk_score_is_capped_at_100():
+    vulnerability = {
+        "package": "example",
+        "status": "Vulnerable"
+    }
+
+    typosquatting = {
+        "status": "Suspicious package name"
+    }
+
+    result = calculate_risk(vulnerability, typosquatting)
+
+    assert result["risk_score"] == 100
+    assert result["risk_level"] == "High"

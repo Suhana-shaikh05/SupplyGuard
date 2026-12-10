@@ -1,4 +1,4 @@
-
+﻿
 <!DOCTYPE html>
 <html lang="en">
 
@@ -12,187 +12,255 @@
           href="{{ url_for('static', filename='style.css') }}">
 </head>
 
-<body>
+<body class="sg-body">
 
-<div class="container">
+<div class="sg-layout">
 
-    <!-- TOP NAVIGATION -->
-    <nav class="navbar">
+    <!-- SHARED SIDEBAR -->
+    {% include 'partials/sidebar.html' %}
 
-        <div class="nav-brand">
-            SupplyGuard
-        </div>
+    <!-- MAIN CONTENT -->
+    <main class="sg-main">
 
-        <div class="nav-links">
+        <!-- PAGE HEADER -->
+        <header class="sg-page-header">
 
-            <a href="{{ url_for('main.home') }}" class="active">
-                Dashboard
-            </a>
+            <div>
+                <p class="sg-eyebrow">SECURITY OVERVIEW</p>
 
-            <a href="{{ url_for('main.scanner') }}">
-                Dependency Scanner
-            </a>
+                <h1>Supply chain posture</h1>
 
-            <a href="{{ url_for('main.attack_simulator') }}">
-                Attack Simulator
-            </a>
+                <p class="sg-subtitle">
+                    Monitor dependency risks, analyse attacks and
+                    protect your software supply chain from one place.
+                </p>
+            </div>
 
-            <a href="{{ url_for('main.sbom') }}">
-                SBOM Manager
-            </a>
+            <div class="sg-header-actions">
 
-            <a href="{{ url_for('main.integrity') }}">
-                Integrity Checker
-            </a>
+                <a href="{{ url_for('main.scanner') }}"
+                   class="sg-primary-button">
+                    + New Scan
+                </a>
 
-            <!-- LOGOUT BUTTON -->
-            <form action="{{ url_for('auth.logout') }}"
-                  method="POST"
-                  style="display: inline; margin: 0;">
+                <a href="{{ url_for('main.sbom') }}"
+                   class="sg-secondary-button">
+                    Generate SBOM
+                </a>
 
-                <button type="submit"
-                        style="
-                            background-color: #e8f0f8;
-                            color: #315b7d;
-                            border: 1px solid #cbdbea;
-                            padding: 10px 18px;
-                            border-radius: 6px;
-                            cursor: pointer;
-                            font-size: 14px;
-                            font-weight: 600;
-                            margin-left: 8px;
-                        ">
-                    Logout
-                </button>
+            </div>
 
-            </form>
+        </header>
 
-        </div>
+        <!-- STATISTICS -->
+        <section class="sg-stats-grid">
 
-    </nav>
+            <div class="sg-stat-card">
+                <div class="sg-stat-top">
+                    <span>Dependency Scans</span>
+                    <span class="sg-stat-icon">⌕</span>
+                </div>
+                <h2>{{ stats.total_scans }}</h2>
+                <p>Total scans performed</p>
+            </div>
 
+            <div class="sg-stat-card">
+                <div class="sg-stat-top">
+                    <span>Packages Scanned</span>
+                    <span class="sg-stat-icon">▤</span>
+                </div>
+                <h2>{{ stats.total_packages }}</h2>
+                <p>Packages analysed</p>
+            </div>
 
-    <!-- DASHBOARD INTRODUCTION -->
-    <div class="dashboard">
+            <div class="sg-stat-card">
+                <div class="sg-stat-top">
+                    <span>High Risk</span>
+                    <span class="sg-stat-icon sg-danger-icon">!</span>
+                </div>
+                <h2>{{ stats.high_risk }}</h2>
+                <p>Packages needing attention</p>
+            </div>
 
-        <h2>Security Dashboard</h2>
+            <div class="sg-stat-card">
+                <div class="sg-stat-top">
+                    <span>Medium Risk</span>
+                    <span class="sg-stat-icon sg-warning-icon">!</span>
+                </div>
+                <h2>{{ stats.medium_risk }}</h2>
+                <p>Packages to review</p>
+            </div>
 
-        <h3 style="color: #315b7d; margin-top: 8px;">
-            Software Supply Chain Attack Simulator and Defence Platform
-        </h3>
+        </section>
 
-        <p>
-            Monitor software dependencies, identify security risks
-            and protect your software supply chain.
-        </p>
+        <!-- RISK OVERVIEW -->
+        <section class="sg-section">
 
-    </div>
+            <div class="sg-section-heading">
+                <div>
+                    <h2>Risk overview</h2>
+                    <p>Package distribution by security risk level</p>
+                </div>
+            </div>
 
+            <div class="sg-risk-grid">
 
-    <!-- SECURITY OVERVIEW -->
-    <h3>Security Overview</h3>
+                <div class="sg-risk-card">
+                    <span class="sg-risk-dot high"></span>
+                    <div>
+                        <h3>{{ stats.high_risk }}</h3>
+                        <p>High Risk</p>
+                    </div>
+                </div>
 
-    <div class="stats-grid">
+                <div class="sg-risk-card">
+                    <span class="sg-risk-dot medium"></span>
+                    <div>
+                        <h3>{{ stats.medium_risk }}</h3>
+                        <p>Medium Risk</p>
+                    </div>
+                </div>
 
-        <div class="stat-card">
-            <p>Total Scans</p>
-            <h2>{{ stats.total_scans }}</h2>
-        </div>
+                <div class="sg-risk-card">
+                    <span class="sg-risk-dot low"></span>
+                    <div>
+                        <h3>{{ stats.low_risk }}</h3>
+                        <p>Low Risk</p>
+                    </div>
+                </div>
 
-        <div class="stat-card">
-            <p>Packages Scanned</p>
-            <h2>{{ stats.total_packages }}</h2>
-        </div>
+                <div class="sg-risk-card">
+                    <span class="sg-risk-dot safe"></span>
+                    <div>
+                        <h3>{{ stats.safe }}</h3>
+                        <p>Safe Packages</p>
+                    </div>
+                </div>
 
-        <div class="stat-card">
-            <p>High Risk</p>
-            <h2>{{ stats.high_risk }}</h2>
-        </div>
+            </div>
 
-        <div class="stat-card">
-            <p>Medium Risk</p>
-            <h2>{{ stats.medium_risk }}</h2>
-        </div>
+        </section>
 
-    </div>
+        <!-- RECENT SCANS -->
+        <section class="sg-section">
 
+            <div class="sg-section-heading">
+                <div>
+                    <h2>Recent scan activity</h2>
+                    <p>Latest dependency security analysis</p>
+                </div>
 
-    <!-- RISK OVERVIEW -->
-    <h3>Risk Overview</h3>
+                <a href="{{ url_for('main.scanner') }}"
+                   class="sg-text-link">
+                    Run a scan →
+                </a>
+            </div>
 
-    <div class="risk-grid">
+            <div class="sg-table-wrapper">
 
-        <div class="risk-card">
-            <h2>{{ stats.high_risk }}</h2>
-            <p>High Risk Packages</p>
-        </div>
+                <table class="sg-table">
 
-        <div class="risk-card">
-            <h2>{{ stats.medium_risk }}</h2>
-            <p>Medium Risk Packages</p>
-        </div>
+                    <thead>
+                        <tr>
+                            <th>File Name</th>
+                            <th>Date and Time</th>
+                            <th>Packages</th>
+                            <th>High Risk</th>
+                            <th>Medium Risk</th>
+                            <th>Low Risk</th>
+                            <th>Safe</th>
+                        </tr>
+                    </thead>
 
-        <div class="risk-card">
-            <h2>{{ stats.low_risk }}</h2>
-            <p>Low Risk Packages</p>
-        </div>
+                    <tbody>
 
-        <div class="risk-card">
-            <h2>{{ stats.safe }}</h2>
-            <p>Safe Packages</p>
-        </div>
+                        {% for scan in recent_scans %}
 
-    </div>
+                        <tr>
+                            <td>
+                                <strong>{{ scan["filename"] }}</strong>
+                            </td>
+                            <td>{{ scan["scanned_at"] }}</td>
+                            <td>{{ scan["total_packages"] }}</td>
+                            <td>{{ scan["high_risk"] }}</td>
+                            <td>{{ scan["medium_risk"] }}</td>
+                            <td>{{ scan["low_risk"] }}</td>
+                            <td>{{ scan["safe"] }}</td>
+                        </tr>
 
+                        {% else %}
 
-    <!-- RECENT SCAN HISTORY -->
-    <h3>Recent Scan History</h3>
+                        <tr>
+                            <td colspan="7" class="sg-empty-state">
+                                No scans available yet.
+                                Start your first dependency security scan.
+                            </td>
+                        </tr>
 
-    <div class="table-container">
+                        {% endfor %}
 
-        <table>
+                    </tbody>
 
-            <thead>
-                <tr>
-                    <th>File Name</th>
-                    <th>Date and Time</th>
-                    <th>Packages</th>
-                    <th>High Risk</th>
-                    <th>Medium Risk</th>
-                    <th>Low Risk</th>
-                    <th>Safe</th>
-                </tr>
-            </thead>
+                </table>
 
-            <tbody>
+            </div>
 
-                {% for scan in recent_scans %}
+        </section>
 
-                <tr>
-                    <td>{{ scan["filename"] }}</td>
-                    <td>{{ scan["scanned_at"] }}</td>
-                    <td>{{ scan["total_packages"] }}</td>
-                    <td>{{ scan["high_risk"] }}</td>
-                    <td>{{ scan["medium_risk"] }}</td>
-                    <td>{{ scan["low_risk"] }}</td>
-                    <td>{{ scan["safe"] }}</td>
-                </tr>
+        <!-- QUICK ACCESS -->
+        <section class="sg-section">
 
-                {% else %}
+            <div class="sg-section-heading">
+                <div>
+                    <h2>Quick access</h2>
+                    <p>Explore SupplyGuard security tools</p>
+                </div>
+            </div>
 
-                <tr>
-                    <td colspan="7">
-                        No scans available. Start your first security scan.
-                    </td>
-                </tr>
+            <div class="sg-quick-grid">
 
-                {% endfor %}
+                <a href="{{ url_for('main.scanner') }}"
+                   class="sg-quick-card">
+                    <span class="sg-quick-icon">⌕</span>
+                    <h3>Scan Dependencies</h3>
+                    <p>Check packages for known vulnerabilities.</p>
+                    <span class="sg-quick-arrow">→</span>
+                </a>
 
-            </tbody>
+                <a href="{{ url_for('main.attack_simulator') }}"
+                   class="sg-quick-card">
+                    <span class="sg-quick-icon">⚡</span>
+                    <h3>Run Attack Simulation</h3>
+                    <p>Explore software supply chain attack scenarios.</p>
+                    <span class="sg-quick-arrow">→</span>
+                </a>
 
-        </table>
+                <a href="{{ url_for('main.sbom') }}"
+                   class="sg-quick-card">
+                    <span class="sg-quick-icon">▤</span>
+                    <h3>Generate SBOM</h3>
+                    <p>Create a software component inventory.</p>
+                    <span class="sg-quick-arrow">→</span>
+                </a>
 
-    </div>
+                <a href="{{ url_for('main.integrity') }}"
+                   class="sg-quick-card">
+                    <span class="sg-quick-icon">◈</span>
+                    <h3>Verify File Integrity</h3>
+                    <p>Compare files using SHA-256 hashes.</p>
+                    <span class="sg-quick-arrow">→</span>
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="sg-footer">
+            SupplyGuard · Software Supply Chain Security Platform
+        </footer>
+
+    </main>
 
 </div>
 

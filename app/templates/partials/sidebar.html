@@ -1,0 +1,86 @@
+
+<aside class="sg-sidebar">
+
+    <!-- BRAND -->
+    <div class="sg-brand">
+        <div class="sg-brand-icon">S</div>
+        <div>
+            <h2>SupplyGuard</h2>
+            <p>SUPPLY CHAIN DEFENCE</p>
+        </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="sg-nav-section">
+        <p class="sg-nav-heading">OVERVIEW</p>
+        <a href="{{ url_for('main.home') }}"
+           class="sg-nav-link {% if request.endpoint == 'main.home' %}active{% endif %}">
+            <span>▦</span> Dashboard
+        </a>
+    </div>
+
+    <!-- MONITOR -->
+    <div class="sg-nav-section">
+        <p class="sg-nav-heading">MONITOR</p>
+
+        <a href="{{ url_for('main.scanner') }}"
+           class="sg-nav-link {% if request.endpoint == 'main.scanner' %}active{% endif %}">
+            <span>⌕</span> Dependency Scanner
+        </a>
+
+        <a href="{{ url_for('main.integrity') }}"
+           class="sg-nav-link {% if request.endpoint == 'main.integrity' %}active{% endif %}">
+            <span>◈</span> Integrity Checker
+        </a>
+    </div>
+
+    <!-- ASSESS -->
+    <div class="sg-nav-section">
+        <p class="sg-nav-heading">ASSESS</p>
+
+        <a href="{{ url_for('main.attack_simulator') }}"
+           class="sg-nav-link {% if request.endpoint == 'main.attack_simulator' %}active{% endif %}">
+            <span>⚡</span> Attack Simulator
+        </a>
+    </div>
+
+    <!-- DOCUMENTS -->
+    <div class="sg-nav-section">
+        <p class="sg-nav-heading">DOCUMENTS</p>
+
+        <a href="{{ url_for('main.sbom') }}"
+           class="sg-nav-link {% if request.endpoint == 'main.sbom' or request.endpoint == 'main.download_sbom' %}active{% endif %}">
+            <span>▤</span> SBOM Manager
+        </a>
+
+        <a href="{{ url_for('main.security_report') }}"
+           class="sg-nav-link {% if request.endpoint == 'main.security_report' %}active{% endif %}">
+            <span>▧</span> Security Report
+        </a>
+    </div>
+
+    <!-- USER AND LOGOUT -->
+    <div class="sg-sidebar-bottom">
+
+        <div class="sg-user">
+            <div class="sg-avatar">
+                {{ session.get('username', 'SG')[:2]|upper }}
+            </div>
+
+            <div>
+                <strong>
+                    {{ session.get('username', 'SupplyGuard User') }}
+                </strong>
+                <small>Security Workspace</small>
+            </div>
+        </div>
+
+        <form action="{{ url_for('auth.logout') }}" method="POST">
+            <button type="submit" class="sg-logout">
+                ↪ Logout
+            </button>
+        </form>
+
+    </div>
+
+</aside>

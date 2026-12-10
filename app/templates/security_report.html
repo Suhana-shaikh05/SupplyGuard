@@ -1,0 +1,643 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SupplyGuard | Security Report</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .report-page {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .report-description {
+            color: #64748b;
+            margin: 8px 0 25px;
+            line-height: 1.6;
+        }
+
+        .report-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 23px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            min-width: 0;
+        }
+
+        .report-card h2 {
+            color: #172554;
+            font-size: 19px;
+            margin-bottom: 16px;
+        }
+
+        .report-card h3 {
+            color: #1e293b;
+            font-size: 16px;
+            margin: 18px 0 12px;
+        }
+
+        .report-card p {
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .report-upload {
+            max-width: 650px;
+        }
+
+        .report-upload label {
+            display: block;
+            color: #334155;
+            font-weight: 600;
+            margin: 18px 0 9px;
+        }
+
+        .report-upload input[type="file"] {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            background: #f8fafc;
+            margin-bottom: 17px;
+        }
+
+        .report-button {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 19px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .report-button:hover {
+            background: #1d4ed8;
+        }
+
+        .report-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .report-file {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .report-risk {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-weight: 700;
+            margin: 8px 0 18px;
+        }
+
+        .report-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .report-stat {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 16px;
+            min-width: 0;
+        }
+
+        .report-stat span {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        .report-stat strong {
+            color: #172554;
+            font-size: 25px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .report-stat.danger strong {
+            color: #dc2626;
+        }
+
+        .report-stat.warning strong {
+            color: #d97706;
+        }
+
+        .report-stat.success strong {
+            color: #15803d;
+        }
+
+        .report-summary-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 25px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .report-summary-list li {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #edf0f4;
+            color: #475569;
+        }
+
+        .report-summary-list strong {
+            color: #172554;
+            text-align: right;
+        }
+
+        .package-card,
+        .attack-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 19px;
+            margin-top: 15px;
+            background: #ffffff;
+            min-width: 0;
+        }
+
+        .package-card h3,
+        .attack-card h4 {
+            color: #172554;
+            font-size: 16px;
+            margin: 0 0 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .package-details,
+        .attack-details {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .detail-item {
+            background: #f8fafc;
+            border-radius: 7px;
+            padding: 11px 13px;
+            min-width: 0;
+        }
+
+        .detail-item span {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .detail-item strong {
+            color: #334155;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .risk-reasons {
+            padding-left: 21px;
+            color: #475569;
+            line-height: 1.8;
+        }
+
+        .vulnerability-box {
+            background: #fff7f7;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 14px;
+            margin-top: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .vulnerability-box p {
+            margin: 7px 0;
+            font-size: 14px;
+        }
+
+        .attack-note {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            line-height: 1.6;
+        }
+
+        .report-divider {
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+            margin: 20px 0;
+        }
+
+        .report-empty {
+            color: #64748b;
+            padding: 15px 0;
+        }
+
+        @media (max-width: 950px) {
+            .report-stat-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            .report-summary-list,
+            .package-details,
+            .attack-details {
+                grid-template-columns: 1fr;
+            }
+
+            .report-card {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body class="sg-body">
+
+<div class="sg-layout">
+
+    {% include 'partials/sidebar.html' %}
+
+    <main class="sg-main">
+
+        <header class="sg-page-header">
+            <div>
+                <span class="sg-breadcrumb">
+                    DOCUMENTS / SECURITY REPORT
+                </span>
+
+                <h1>Security Report</h1>
+
+                <p>
+                    Unified security analysis of your project.
+                </p>
+            </div>
+        </header>
+
+        <div class="report-page">
+
+            <p class="report-description">
+                Upload your requirements.txt file to analyze project
+                dependencies, identify security risks and view your
+                overall security report.
+            </p>
+
+            <section class="report-card report-upload">
+
+                <h2>Generate Security Report</h2>
+
+                <p>
+                    Scan your project dependencies to generate a
+                    unified security overview.
+                </p>
+
+                {% if error %}
+
+                    <div class="report-error">
+                        {{ error }}
+                    </div>
+
+                {% endif %}
+
+                <form method="POST" enctype="multipart/form-data">
+
+                    <label for="requirements-file">
+                        Select requirements.txt
+                    </label>
+
+                    <input
+                        type="file"
+                        id="requirements-file"
+                        name="requirements_file"
+                        accept=".txt"
+                        required>
+
+                    <button type="submit" class="report-button">
+                        Generate Report →
+                    </button>
+
+                </form>
+
+            </section>
+
+            {% if report %}
+
+                <section class="report-card">
+
+                    <h2>Project Security Overview</h2>
+
+                    <p class="report-file">
+                        <strong>Uploaded file:</strong> {{ filename }}
+                    </p>
+
+                    <h3>Overall Risk</h3>
+
+                    <div class="report-risk">
+                        {{ report.overall_risk }}
+                    </div>
+
+                    <hr class="report-divider">
+
+                    <h3>Dependency Summary</h3>
+
+                    <div class="report-stat-grid">
+
+                        <div class="report-stat">
+                            <span>Total Packages</span>
+                            <strong>{{ report.summary.total_packages }}</strong>
+                        </div>
+
+                        <div class="report-stat danger">
+                            <span>Vulnerable Packages</span>
+                            <strong>{{ report.summary.vulnerable_packages }}</strong>
+                        </div>
+
+                        <div class="report-stat warning">
+                            <span>Total Vulnerabilities</span>
+                            <strong>{{ report.summary.total_vulnerabilities }}</strong>
+                        </div>
+
+                        <div class="report-stat danger">
+                            <span>Suspicious Packages</span>
+                            <strong>{{ report.summary.suspicious_packages }}</strong>
+                        </div>
+
+                    </div>
+
+                    <ul class="report-summary-list">
+
+                        <li>
+                            High-risk packages
+                            <strong>{{ report.summary.high_risk_packages }}</strong>
+                        </li>
+
+                        <li>
+                            Medium-risk packages
+                            <strong>{{ report.summary.medium_risk_packages }}</strong>
+                        </li>
+
+                        <li>
+                            Low-risk packages
+                            <strong>{{ report.summary.low_risk_packages }}</strong>
+                        </li>
+
+                        <li>
+                            Safe packages
+                            <strong>{{ report.summary.safe_packages }}</strong>
+                        </li>
+
+                        <li>
+                            Unresolved dependencies
+                            <strong>{{ report.summary.unresolved_dependencies }}</strong>
+                        </li>
+
+                        <li>
+                            Invalid requirements
+                            <strong>{{ report.summary.invalid_requirements }}</strong>
+                        </li>
+
+                    </ul>
+
+                </section>
+
+                <section class="report-card">
+
+                    <h2>Package Security Details</h2>
+
+                    {% if report.dependency_results %}
+
+                        {% for package in report.dependency_results %}
+
+                            <div class="package-card">
+
+                                <h3>{{ package.package }}</h3>
+
+                                <div class="package-details">
+
+                                    <div class="detail-item">
+                                        <span>Version</span>
+                                        <strong>{{ package.version }}</strong>
+                                    </div>
+
+                                    <div class="detail-item">
+                                        <span>Vulnerability Status</span>
+                                        <strong>{{ package.vulnerability_status }}</strong>
+                                    </div>
+
+                                    <div class="detail-item">
+                                        <span>Typosquatting Status</span>
+                                        <strong>{{ package.typosquatting_status }}</strong>
+                                    </div>
+
+                                    <div class="detail-item">
+                                        <span>Risk Score</span>
+                                        <strong>{{ package.risk_score }}/100</strong>
+                                    </div>
+
+                                    <div class="detail-item">
+                                        <span>Risk Level</span>
+                                        <strong>{{ package.risk_level }}</strong>
+                                    </div>
+
+                                </div>
+
+                                {% if package.reasons %}
+
+                                    <h3>Risk Reasons</h3>
+
+                                    <ul class="risk-reasons">
+
+                                        {% for reason in package.reasons %}
+                                            <li>{{ reason }}</li>
+                                        {% endfor %}
+
+                                    </ul>
+
+                                {% endif %}
+
+                                {% if package.vulnerabilities %}
+
+                                    <h3>Vulnerability Details</h3>
+
+                                    {% for vulnerability in package.vulnerabilities %}
+
+                                        <div class="vulnerability-box">
+
+                                            <p>
+                                                <strong>ID:</strong>
+                                                {{ vulnerability.id }}
+                                            </p>
+
+                                            <p>
+                                                <strong>Summary:</strong>
+                                                {{ vulnerability.summary }}
+                                            </p>
+
+                                            <p>
+                                                <strong>Fixed versions:</strong>
+                                                {{ vulnerability.fixed_versions | join(", ") }}
+                                            </p>
+
+                                        </div>
+
+                                    {% endfor %}
+
+                                {% else %}
+
+                                    <p class="report-empty">
+                                        No vulnerability details were returned for this package.
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="report-empty">
+                            No package results available.
+                        </p>
+
+                    {% endif %}
+
+                </section>
+
+                <section class="report-card">
+
+                    <h2>Attack Simulation Summary</h2>
+
+                    <div class="attack-note">
+                        These are predefined attack demonstrations.
+                        They are shown separately from the uploaded
+                        project's dependency scan results.
+                    </div>
+
+                    <div class="report-stat-grid">
+
+                        <div class="report-stat">
+                            <span>Total Simulations</span>
+                            <strong>{{ report.attack_summary.total_simulations }}</strong>
+                        </div>
+
+                        <div class="report-stat danger">
+                            <span>Attacks Detected</span>
+                            <strong>{{ report.attack_summary.attacks_detected }}</strong>
+                        </div>
+
+                        <div class="report-stat success">
+                            <span>Attacks Blocked</span>
+                            <strong>{{ report.attack_summary.blocked }}</strong>
+                        </div>
+
+                        <div class="report-stat warning">
+                            <span>Attacks Quarantined</span>
+                            <strong>{{ report.attack_summary.quarantined }}</strong>
+                        </div>
+
+                    </div>
+
+                    <hr class="report-divider">
+
+                    <h3>Attack Details</h3>
+
+                    {% for attack in report.attack_results %}
+
+                        <div class="attack-card">
+
+                            <h4>{{ attack.attack_type }}</h4>
+
+                            <div class="attack-details">
+
+                                <div class="detail-item">
+                                    <span>Detected</span>
+                                    <strong>{{ attack.detected }}</strong>
+                                </div>
+
+                                {% if attack.risk_assessment %}
+
+                                    <div class="detail-item">
+                                        <span>Risk Score</span>
+                                        <strong>{{ attack.risk_assessment.risk_score }}</strong>
+                                    </div>
+
+                                    <div class="detail-item">
+                                        <span>Risk Level</span>
+                                        <strong>{{ attack.risk_assessment.risk_level }}</strong>
+                                    </div>
+
+                                    <div class="detail-item">
+                                        <span>Recommended Action</span>
+                                        <strong>{{ attack.risk_assessment.defense_action }}</strong>
+                                    </div>
+
+                                {% endif %}
+
+                                {% if attack.defense_result %}
+
+                                    <div class="detail-item">
+                                        <span>Defence Status</span>
+                                        <strong>{{ attack.defense_result.status }}</strong>
+                                    </div>
+
+                                    <div class="detail-item">
+                                        <span>Defence Message</span>
+                                        <strong>{{ attack.defense_result.message }}</strong>
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </section>
+
+            {% endif %}
+
+        </div>
+
+        <footer class="sg-footer">
+            SupplyGuard · Software Supply Chain Security Platform
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

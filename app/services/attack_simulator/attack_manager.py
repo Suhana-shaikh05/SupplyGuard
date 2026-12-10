@@ -11,6 +11,14 @@ from app.services.attack_simulator.compromised_update import (
     simulate_compromised_update
 )
 
+from app.services.attack_simulator.attack_risk_analyzer import (
+    assess_attack_risk
+)
+
+from app.services.attack_simulator.attack_defense import (
+    apply_defense
+)
+
 
 def run_all_simulations():
 
@@ -38,11 +46,45 @@ def run_all_simulations():
         updated_content="Normal package code with suspicious changes"
     )
 
+    results = [
+        typosquatting,
+        dependency_confusion,
+        compromised_update
+    ]
+
+    # 4. Risk assessment and defence
+    for result in results:
+
+        risk_assessment = assess_attack_risk(result)
+
+        defense_result = apply_defense(risk_assessment)
+
+        result["risk_assessment"] = risk_assessment
+        result["defense_result"] = defense_result
+
+    # 5. Calculate report statistics
+    attacks_detected = sum(
+        1 for result in results
+        if result.get(
+            "attack_detected",
+            result.get("content_changed", False)
+        )
+    )
+
+    blocked = sum(
+        1 for result in results
+        if result["defense_result"]["defense_status"] == "Blocked"
+    )
+
+    quarantined = sum(
+        1 for result in results
+        if result["defense_result"]["defense_status"] == "Quarantined"
+    )
+
     return {
-        "total_simulations": 3,
-        "results": [
-            typosquatting,
-            dependency_confusion,
-            compromised_update
-        ]
+        "total_simulations": len(results),
+        "attacks_detected": attacks_detected,
+        "blocked": blocked,
+        "quarantined": quarantined,
+        "results": results
     }
