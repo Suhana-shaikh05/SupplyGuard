@@ -1,250 +1,257 @@
 # SupplyGuard
-### Software Supply Chain Attack Simulator & Defence Platform
 
-**Secure Software. Protect Dependencies.**
+### Software Supply Chain Security Analysis, Attack Simulation & Defence Platform
 
-SupplyGuard is a Python-based software supply chain security platform designed to identify dependency-related risks, simulate common supply chain attacks, and provide actionable security insights through a centralized dashboard.
+**Secure Software. Protect Dependencies. Strengthen Trust.**
 
-It helps developers understand dependency vulnerabilities, detect suspicious package names, validate software integrity, and generate Software Bills of Materials (SBOMs).
-
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Key Features](#key-features)
-- [System Architecture](#system-architecture)
-- [Risk Classification](#risk-classification)
-- [Technology Stack](#technology-stack)
-- [Project Structure](#project-structure)
-- [Installation and Setup](#installation-and-setup)
-- [Running the Application](#running-the-application)
-- [Testing](#testing)
-- [Application Screenshots](#application-screenshots)
-- [Security Considerations](#security-considerations)
-- [Future Enhancements](#future-enhancements)
-- [Author](#author)
+<p align="center">
+  <strong>Identify Risks | Simulate Attacks | Analyse Dependencies | Strengthen Software Security</strong>
+</p>
 
 ---
 
-## Overview
+## Project Overview
 
-Modern software applications depend on third-party packages and external libraries. Although these dependencies accelerate development, they can introduce security vulnerabilities and supply chain risks.
+**SupplyGuard** is a Python-based software supply chain security platform developed to analyse third-party dependencies, identify potential security weaknesses, simulate common supply chain attack scenarios, and provide actionable security insights.
 
-SupplyGuard provides a platform to analyse Python dependencies, identify known vulnerabilities, detect potential typosquatting, simulate supply chain attack scenarios, and assess security risks.
+Modern software applications rely heavily on open-source packages and external dependencies. These components can introduce vulnerabilities, malicious package risks, dependency confusion, and software integrity concerns.
 
-The platform combines dependency analysis, attack simulation, integrity verification, SBOM generation, and security reporting into one application.
+SupplyGuard addresses these challenges through an integrated security assessment environment combining dependency vulnerability analysis, package-name similarity detection, attack simulation, software integrity verification, SBOM generation, and centralized security reporting.
 
-## Key Features
+The platform is designed to support developers and security learners in understanding, identifying, and evaluating software supply chain risks.
 
-### 1. Dependency Security Scanner
+---
 
-- Parse Python dependency files.
-- Analyse package names and versions.
-- Identify known vulnerabilities using the OSV API.
-- Retrieve package security information.
-- Detect suspicious package names and potential typosquatting.
-- Calculate package-level risk scores.
-- Display security findings and recommendations.
+## Core Capabilities
 
-### 2. Supply Chain Attack Simulator
+### 01. Dependency Security Analysis
 
-Simulate common software supply chain attack scenarios:
+Analyse Python dependency files and evaluate package-level security risks.
 
-- Typosquatting attacks.
-- Dependency confusion attacks.
-- Compromised package update attacks.
-- Attack risk assessment.
-- Defensive security evaluation.
+- Dependency file parsing and package identification.
+- Package version analysis.
+- Vulnerability detection using the OSV API.
+- Package information retrieval through PyPI.
+- Potential typosquatting identification.
+- Package-level risk scoring.
+- Security findings and assessment results.
 
-### 3. Software Bill of Materials (SBOM)
+### 02. Supply Chain Attack Simulation
 
-- Generate CycloneDX-compatible SBOM documents.
-- Include dependency information.
-- Validate generated SBOM files.
-- Support software component transparency.
+Explore common software supply chain attack scenarios in a controlled simulation environment.
 
-### 4. File Integrity Monitoring
+| Attack Scenario | Security Objective |
+|---|---|
+| Typosquatting | Identify suspicious package-name similarities |
+| Dependency Confusion | Demonstrate dependency resolution risks |
+| Compromised Package Update | Evaluate risks associated with compromised updates |
 
-- Generate SHA-256 file hashes.
-- Verify file integrity.
-- Detect unexpected file modifications.
-- Support integrity assessment workflows.
+Additional capabilities include attack risk analysis and defensive security evaluation.
 
-### 5. Security Dashboard
+### 03. Software Bill of Materials (SBOM)
 
-- Monitor total security scans.
-- Track analysed packages.
-- Display high-, medium-, and low-risk findings.
-- Visualize historical scan activity.
-- Review recent security assessments.
+Generate and validate software component information.
 
-### 6. Security Reporting
+- CycloneDX-compatible SBOM generation.
+- Dependency component representation.
+- SBOM validation.
+- Improved software component visibility.
+- Support for software supply chain transparency.
 
-- Generate structured security reports.
-- Display vulnerability information.
-- Present risk scores and explanations.
-- Support security review and documentation.
+### 04. File Integrity Verification
 
-### 7. Authentication and User Management
+Evaluate file integrity using cryptographic hashing.
 
-- User registration and login.
-- Session-based authentication.
-- Protected application routes.
+- SHA-256 hash generation.
+- File integrity verification.
+- Modification detection.
+- Integrity assessment results.
 
-### 8. Progressive Web Application
+### 05. Centralized Security Dashboard
 
-- Responsive user interface.
-- Progressive Web App support.
-- Installable application experience.
+Monitor security activity through a unified dashboard.
+
+- Total recorded scans.
+- Packages analysed across scan history.
+- High-, medium-, and low-risk findings.
+- Historical scan risk trends.
+- Recent security assessment activity.
+
+### 06. Security Reporting
+
+Present security assessment results in a structured format.
+
+- Vulnerability findings.
+- Package-level risk information.
+- Risk explanations.
+- Security assessment reporting.
+
+### 07. Application Security & Accessibility
+
+- User registration and authentication.
+- Session-based access control.
+- Responsive web interface.
+- Progressive Web Application support.
 
 ---
 
 ## System Architecture
 
+SupplyGuard follows a modular application architecture that separates web application functionality, security analysis services, attack simulation, and data persistence.
+
 ```mermaid
-flowchart TD
-    A[User] --> B[SupplyGuard Web Interface]
+flowchart TB
+    A[User] --> B[Web Interface]
     B --> C[Flask Application]
 
-    C --> D[Dependency Parser]
-    D --> E[Vulnerability Checker]
-    D --> F[Typosquatting Detector]
+    C --> D[Dependency Analysis]
+    C --> E[Attack Simulation]
+    C --> F[SBOM Management]
+    C --> G[File Integrity]
 
-    E --> G[Risk Analyzer]
-    F --> G
+    D --> H[Vulnerability Checker]
+    D --> I[Typosquatting Detector]
 
-    C --> H[Attack Simulator]
-    C --> I[SBOM Generator]
-    C --> J[Integrity Checker]
+    H --> J[Risk Analyzer]
+    I --> J
 
-    G --> K[Security Dashboard]
-    H --> K
-    I --> L[SBOM Output]
-    J --> K
+    H <--> K[OSV API]
+    D <--> L[PyPI API]
 
-    K --> M[SQLite Database]
-    E --> N[OSV API]
-    F --> O[Package Intelligence]
+    E --> M[Attack Risk Analysis]
+    F --> N[SBOM Generation and Validation]
+    G --> O[SHA-256 Verification]
+
+    J --> P[Security Results]
+    M --> P
+    N --> P
+    O --> P
+
+    P --> Q[Security Dashboard and Reports]
+    Q --> R[(SQLite Database)]
 ```
 
 ---
 
-## Risk Classification
+## Risk Assessment Model
 
-SupplyGuard calculates risk scores using vulnerability assessment and suspicious package-name detection.
+SupplyGuard evaluates dependency risk using vulnerability findings and suspicious package-name indicators.
 
-| Risk Level | Score Range | Description |
+| Risk Classification | Score | Interpretation |
 |---|---:|---|
-| Low | 0-49 | Low-risk findings or no significant issues detected |
-| Medium | 50-74 | Elevated risk requiring further investigation |
-| High | 75-100 | Significant security concerns requiring attention |
+| Low | 0–49 | Low-risk assessment results |
+| Medium | 50–74 | Elevated risk requiring investigation |
+| High | 75–100 | Significant security concerns |
 
-**Note:** The backend internally classifies a score of 0 as Safe. The dashboard groups Safe results with the Low category.
+**Scoring note:** The backend internally identifies a score of zero as `Safe`. The dashboard groups safe results with the Low category.
+
+Risk scores are intended to support security assessment and should not be interpreted as a guarantee that a package is safe or malicious.
 
 ---
 
 ## Technology Stack
 
-| Category | Technology |
+| Layer | Technology |
 |---|---|
-| Programming Language | Python |
-| Backend Framework | Flask |
-| Frontend | HTML, CSS, JavaScript |
+| Language | Python |
+| Backend | Flask |
+| Frontend | HTML5, CSS3, JavaScript |
 | Database | SQLite |
 | Vulnerability Intelligence | OSV API |
-| Package Information | PyPI JSON API |
-| SBOM Standard | CycloneDX |
-| Integrity Algorithm | SHA-256 |
-| Testing Framework | Pytest |
-| Application Type | Progressive Web Application |
+| Package Metadata | PyPI JSON API |
+| SBOM | CycloneDX |
+| File Integrity | SHA-256 |
+| Automated Testing | Pytest |
+| Application Architecture | Modular Flask Application |
+| Web Experience | Progressive Web Application |
 
 ---
 
-## Project Structure
+## Project Architecture
 
 ```text
 SupplyGuard/
-|
-|-- app/
-|   |-- routes/
-|   |
-|   |-- services/
-|   |   |-- attack_simulator/
-|   |   |   |-- attack_manager.py
-|   |   |   |-- attack_defense.py
-|   |   |   |-- attack_risk_analyzer.py
-|   |   |   |-- compromised_update.py
-|   |   |   |-- dependency_confusion.py
-|   |   |   |-- typosquatting_attack.py
-|   |   |
-|   |   |-- dependency_parser.py
-|   |   |-- dependency_resolver.py
-|   |   |-- integrity_checker.py
-|   |   |-- risk_analyzer.py
-|   |   |-- sbom_generator.py
-|   |   |-- sbom_validator.py
-|   |   |-- security_report.py
-|   |   |-- security_scanner.py
-|   |   |-- typosquatting_detector.py
-|   |   |-- vulnerability_checker.py
-|   |
-|   |-- static/
-|   |-- templates/
-|
-|-- instance/
-|-- tests/
-|-- requirements.txt
-|-- requirements-dev.txt
-|-- run.py
-|-- start_supplyguard.bat
-|-- README.md
+│
+├── app/
+│   ├── routes/
+│   │
+│   ├── services/
+│   │   ├── attack_simulator/
+│   │   │   ├── attack_manager.py
+│   │   │   ├── attack_defense.py
+│   │   │   ├── attack_risk_analyzer.py
+│   │   │   ├── compromised_update.py
+│   │   │   ├── dependency_confusion.py
+│   │   │   └── typosquatting_attack.py
+│   │   │
+│   │   ├── dependency_parser.py
+│   │   ├── dependency_resolver.py
+│   │   ├── integrity_checker.py
+│   │   ├── risk_analyzer.py
+│   │   ├── sbom_generator.py
+│   │   ├── sbom_validator.py
+│   │   ├── security_report.py
+│   │   ├── security_scanner.py
+│   │   ├── typosquatting_detector.py
+│   │   └── vulnerability_checker.py
+│   │
+│   ├── static/
+│   └── templates/
+│
+├── instance/
+├── tests/
+│
+├── requirements.txt
+├── requirements-dev.txt
+├── run.py
+├── start_supplyguard.bat
+└── README.md
 ```
 
 ---
 
-## Installation and Setup
+## Installation & Configuration
 
 ### Prerequisites
 
 - Python 3.12 or later
 - Git
 - pip
-- A modern web browser
+- Modern web browser
 
-### Step 1: Clone the Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Suhana-shaikh05/SupplyGuard.git
 ```
 
-### Step 2: Navigate to the Project
+### 2. Navigate to the Project
 
 ```bash
 cd SupplyGuard
 ```
 
-### Step 3: Create a Virtual Environment
+### 3. Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-### Step 4: Activate the Virtual Environment
+### 4. Activate the Environment
 
-For Windows PowerShell:
+Windows PowerShell:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-### Step 5: Install Dependencies
+### 5. Install Project Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-For development and testing dependencies:
+For development and testing:
 
 ```bash
 pip install -r requirements-dev.txt
@@ -252,15 +259,15 @@ pip install -r requirements-dev.txt
 
 ---
 
-## Running the Application
+## Application Execution
 
-Start the Flask application:
+Start the application:
 
 ```bash
 python run.py
 ```
 
-Open the application in your browser:
+Access the local application:
 
 ```text
 http://127.0.0.1:5000
@@ -268,11 +275,11 @@ http://127.0.0.1:5000
 
 ---
 
-## Testing
+## Quality Assurance & Testing
 
-SupplyGuard uses Pytest for automated testing.
+SupplyGuard uses Pytest to execute automated tests for application functionality and security analysis services.
 
-Run all tests:
+Run the complete test suite:
 
 ```bash
 python -m pytest -v
@@ -286,45 +293,72 @@ python -m pytest -q
 
 ---
 
-## Application Screenshots
+## Application Preview
 
-Add actual application screenshots to `docs/screenshots/` and update the paths below.
+The following sections are intended for actual application screenshots.
 
-### Security Dashboard
+### Security Operations Dashboard
 
-![SupplyGuard Security Dashboard](docs/screenshots/dashboard.png)
+Overview of recorded scans, dependency analysis, and security risk trends.
 
-### Dependency Scanner
+![Security Dashboard](docs/screenshots/dashboard.png)
 
-![SupplyGuard Dependency Scanner](docs/screenshots/scanner.png)
+### Dependency Security Scanner
 
-### Attack Simulator
+Dependency vulnerability analysis and package-level security assessment.
 
-![SupplyGuard Attack Simulator](docs/screenshots/attack-simulator.png)
+![Dependency Scanner](docs/screenshots/scanner.png)
 
----
+### Attack Simulation Environment
 
-## Security Considerations
+Controlled simulation of software supply chain attack scenarios.
 
-- Vulnerability results depend on available external security intelligence.
-- Package-name similarity detection indicates potential risk, not proof of malicious activity.
-- Risk scores support security assessment and should not replace professional security audits.
-- External API availability may affect vulnerability scan results.
-- Dependency updates should be reviewed before production deployment.
-- SupplyGuard is intended as a security assessment and educational platform.
+![Attack Simulator](docs/screenshots/attack-simulator.png)
 
 ---
 
-## Future Enhancements
+## Security Scope & Limitations
 
-- GitHub Actions integration.
+SupplyGuard is a security analysis and educational platform. Its results depend on the available package metadata, vulnerability intelligence, and implemented detection mechanisms.
+
+- Vulnerability detection depends on external security intelligence sources.
+- Package-name similarity is an indicator and does not establish malicious intent.
+- Risk scoring is based on implemented assessment rules.
+- External API failures can affect scan completeness.
+- File integrity verification depends on trustworthy reference hashes.
+- Simulation results do not represent actual attacks against external package registries.
+
+Security findings should be reviewed before making production deployment decisions.
+
+---
+
+## Development Roadmap
+
+Potential areas for continued development include:
+
+- GitHub Actions and CI/CD integration.
 - Automated dependency monitoring.
-- Advanced vulnerability prioritization.
-- Support for additional package ecosystems.
-- Enhanced attack simulation scenarios.
+- Expanded package ecosystem support.
+- Enhanced vulnerability prioritization.
+- Additional supply chain attack scenarios.
 - Advanced SBOM analysis.
-- Security notifications and alerts.
-- CI/CD pipeline security integration.
+- Security alerts and notifications.
+- Extended dependency intelligence.
+- Improved security assessment reporting.
+
+---
+
+## Project Information
+
+| Attribute | Details |
+|---|---|
+| Project | SupplyGuard |
+| Category | Software Supply Chain Security |
+| Application | Web-Based Security Platform |
+| Backend | Python / Flask |
+| Database | SQLite |
+| SBOM Standard | CycloneDX |
+| Repository | GitHub |
 
 ---
 
@@ -332,16 +366,22 @@ Add actual application screenshots to `docs/screenshots/` and update the paths b
 
 **Suhana Shaikh**
 
-Software Development | Cybersecurity | Python
+Software Development | Python | Cybersecurity
 
-GitHub: [@Suhana-shaikh05](https://github.com/Suhana-shaikh05)
-
-Project Repository: [SupplyGuard](https://github.com/Suhana-shaikh05/SupplyGuard)
+- GitHub Profile: [Suhana-shaikh05](https://github.com/Suhana-shaikh05)
+- Project Repository: [SupplyGuard](https://github.com/Suhana-shaikh05/SupplyGuard)
 
 ---
 
-## Support
+## Support & Contributions
 
-If you find SupplyGuard useful, consider giving the repository a star on GitHub.
+If you find this project useful, consider starring the repository.
 
-**SupplyGuard - Secure Software. Protect Dependencies.**
+Suggestions, improvements, and contributions that strengthen software supply chain security are welcome.
+
+---
+
+<p align="center">
+  <strong>SupplyGuard</strong><br/>
+  Secure Software. Protect Dependencies. Strengthen Trust.
+</p>
