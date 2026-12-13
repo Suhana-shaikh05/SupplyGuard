@@ -1,4 +1,4 @@
-# 🛡️ SupplyGuard
+# ðŸ›¡ï¸ SupplyGuard
 ### Software Supply Chain Attack Simulator & Defence Platform
 
 **Secure Software. Protect Dependencies.**
@@ -9,57 +9,57 @@ It helps developers understand dependency vulnerabilities, detect suspicious pac
 
 ---
 
-## 🚀 Key Features
+## ðŸš€ Key Features
 
-### 🔍 Dependency Security Scanner
+### ðŸ” Dependency Security Scanner
 - Parse Python dependency files.
 - Analyse package versions.
 - Identify known vulnerabilities using the OSV API.
 - Detect suspicious package names and potential typosquatting.
 - Calculate package-level risk scores.
 
-### ⚔️ Supply Chain Attack Simulator
+### âš”ï¸ Supply Chain Attack Simulator
 - Typosquatting attack simulation.
 - Dependency confusion simulation.
 - Compromised package update simulation.
 - Attack risk analysis.
 - Defensive security evaluation.
 
-### 📦 Software Bill of Materials (SBOM)
+### ðŸ“¦ Software Bill of Materials (SBOM)
 - Generate CycloneDX-compatible SBOM documents.
 - Validate generated SBOM files.
 - Provide package-level dependency information.
 
-### 🔐 File Integrity Monitoring
+### ðŸ” File Integrity Monitoring
 - Generate SHA-256 file hashes.
 - Verify file integrity.
 - Identify unexpected file modifications.
 
-### 📊 Security Dashboard
+### ðŸ“Š Security Dashboard
 - Monitor total scans and analysed packages.
 - Track high-, medium-, and low-risk findings.
 - Visualize historical scan activity.
 - Review recent security results.
 
-### 📄 Security Reporting
+### ðŸ“„ Security Reporting
 - Generate structured security reports.
 - Review vulnerability findings.
 - Inspect risk scores and explanations.
 - Support security assessment workflows.
 
-### 👤 Authentication & User Management
+### ðŸ‘¤ Authentication & User Management
 - User registration and login.
 - Protected application routes.
 - Session-based authentication.
 
-### 🌐 Progressive Web Application
+### ðŸŒ Progressive Web Application
 - Responsive interface.
 - Progressive Web App support.
 - Installable application experience.
 
 ---
 
-## 🏗️ System Architecture
+## ðŸ—ï¸ System Architecture
 
 ```mermaid
 flowchart TD
@@ -84,21 +84,21 @@ flowchart TD
 
 ---
 
-## ⚖️ Risk Classification
+## âš–ï¸ Risk Classification
 
 SupplyGuard calculates risk scores using vulnerability assessment and suspicious package-name detection.
 
 | Risk Level | Score | Description |
 |---|---:|---|
-| Low | 0–49 | Low-risk findings or no significant issues detected |
-| Medium | 50–74 | Elevated risk requiring further investigation |
-| High | 75–100 | Significant security concerns requiring attention |
+| Low | 0â€“49 | Low-risk findings or no significant issues detected |
+| Medium | 50â€“74 | Elevated risk requiring further investigation |
+| High | 75â€“100 | Significant security concerns requiring attention |
 
 **Note:** The backend internally classifies a score of `0` as `Safe`. The dashboard groups safe results with the Low category.
 
 ---
 
-## 🛠️ Technology Stack
+## ðŸ› ï¸ Technology Stack
 
 | Category | Technologies |
 |---|---|
@@ -115,41 +115,41 @@ SupplyGuard calculates risk scores using vulnerability assessment and suspicious
 
 ---
 
-## 📁 Project Structure
+## ðŸ“ Project Structure
 
 ```text
 SupplyGuard/
-│
-├── app/
-│   ├── routes/
-│   ├── services/
-│   │   ├── attack_simulator/
-│   │   ├── dependency_parser.py
-│   │   ├── dependency_resolver.py
-│   │   ├── integrity_checker.py
-│   │   ├── risk_analyzer.py
-│   │   ├── sbom_generator.py
-│   │   ├── sbom_validator.py
-│   │   ├── security_report.py
-│   │   ├── security_scanner.py
-│   │   ├── typosquatting_detector.py
-│   │   └── vulnerability_checker.py
-│   │
-│   ├── static/
-│   └── templates/
-│
-├── instance/
-├── tests/
-├── requirements.txt
-├── requirements-dev.txt
-├── run.py
-├── start_supplyguard.bat
-└── README.md
+â”‚
+â”œâ”€â”€ app/
+â”‚   â”œâ”€â”€ routes/
+â”‚   â”œâ”€â”€ services/
+â”‚   â”‚   â”œâ”€â”€ attack_simulator/
+â”‚   â”‚   â”œâ”€â”€ dependency_parser.py
+â”‚   â”‚   â”œâ”€â”€ dependency_resolver.py
+â”‚   â”‚   â”œâ”€â”€ integrity_checker.py
+â”‚   â”‚   â”œâ”€â”€ risk_analyzer.py
+â”‚   â”‚   â”œâ”€â”€ sbom_generator.py
+â”‚   â”‚   â”œâ”€â”€ sbom_validator.py
+â”‚   â”‚   â”œâ”€â”€ security_report.py
+â”‚   â”‚   â”œâ”€â”€ security_scanner.py
+â”‚   â”‚   â”œâ”€â”€ typosquatting_detector.py
+â”‚   â”‚   â””â”€â”€ vulnerability_checker.py
+â”‚   â”‚
+â”‚   â”œâ”€â”€ static/
+â”‚   â””â”€â”€ templates/
+â”‚
+â”œâ”€â”€ instance/
+â”œâ”€â”€ tests/
+â”œâ”€â”€ requirements.txt
+â”œâ”€â”€ requirements-dev.txt
+â”œâ”€â”€ run.py
+â”œâ”€â”€ start_supplyguard.bat
+â””â”€â”€ README.md
 ```
 
 ---
 
-## ⚙️ Installation & Setup
+## âš™ï¸ Installation & Setup
 
 ### 1. Clone the Repository
 
@@ -203,7 +203,7 @@ http://127.0.0.1:5000
 
 ---
 
-## 🧪 Testing
+## ðŸ§ª Testing
 
 SupplyGuard uses Pytest for automated testing.
 
@@ -223,7 +223,7 @@ Update the test count in this README using the results from your latest test run
 
 ---
 
-## 📸 Application Screenshots
+## ðŸ“¸ Application Screenshots
 
 Add screenshots of the application in `docs/screenshots/` and update the image paths below.
 
@@ -241,7 +241,7 @@ Add screenshots of the application in `docs/screenshots/` and update the image p
 
 ---
 
-## 🔒 Security Considerations
+## ðŸ”’ Security Considerations
 
 - Vulnerability results depend on available external security intelligence.
 - Package-name similarity detection is an indicator, not proof of malicious activity.
@@ -251,7 +251,7 @@ Add screenshots of the application in `docs/screenshots/` and update the image p
 
 ---
 
-## 🎯 Future Enhancements
+## ðŸŽ¯ Future Enhancements
 
 - GitHub Actions integration.
 - Automated dependency monitoring.
@@ -264,7 +264,7 @@ Add screenshots of the application in `docs/screenshots/` and update the image p
 
 ---
 
-## 👩‍💻 Author
+## ðŸ‘©â€ðŸ’» Author
 
 **Suhana Shaikh**
 
@@ -276,8 +276,8 @@ Project Repository: [SupplyGuard](https://github.com/Suhana-shaikh05/SupplyGuard
 
 ---
 
-## ⭐ Support
+## â­ Support
 
-If you find SupplyGuard useful, consider giving the repository a ⭐ on GitHub.
+If you find SupplyGuard useful, consider giving the repository a â­ on GitHub.
 
-**SupplyGuard — Secure Software. Protect Dependencies.**
+**SupplyGuard â€” Secure Software. Protect Dependencies.**
