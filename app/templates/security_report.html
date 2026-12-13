@@ -6,21 +6,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>SupplyGuard | Security Report</title>
+    <title>SupplyGuard | Detailed Security Report</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
     <style>
         .report-page {
-            max-width: 1200px;
+            max-width: 1250px;
             margin: 0 auto;
         }
 
         .report-description {
             color: #64748b;
             margin: 8px 0 25px;
-            line-height: 1.6;
+            line-height: 1.7;
         }
 
         .report-card {
@@ -36,22 +36,22 @@
         .report-card h2 {
             color: #172554;
             font-size: 19px;
-            margin-bottom: 16px;
+            margin: 0 0 17px;
         }
 
         .report-card h3 {
             color: #1e293b;
             font-size: 16px;
-            margin: 18px 0 12px;
+            margin: 19px 0 12px;
         }
 
         .report-card p {
             color: #475569;
-            line-height: 1.6;
+            line-height: 1.65;
         }
 
         .report-upload {
-            max-width: 650px;
+            max-width: 700px;
         }
 
         .report-upload label {
@@ -74,10 +74,10 @@
 
         .report-button {
             background: #2563eb;
-            color: #ffffff;
+            color: white;
             border: none;
             border-radius: 8px;
-            padding: 11px 19px;
+            padding: 12px 20px;
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
@@ -94,24 +94,63 @@
             padding: 13px 16px;
             border-radius: 8px;
             margin-bottom: 20px;
-            overflow-wrap: anywhere;
         }
 
         .report-file {
             color: #64748b;
             font-size: 14px;
-            margin-bottom: 15px;
             overflow-wrap: anywhere;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 25px;
+            margin: 15px 0;
+        }
+
+        .report-meta span {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .report-meta strong {
+            color: #334155;
         }
 
         .report-risk {
             display: inline-block;
-            padding: 8px 14px;
+            padding: 8px 15px;
             border-radius: 8px;
-            background: #eff6ff;
-            color: #1d4ed8;
             font-weight: 700;
-            margin: 8px 0 18px;
+            margin: 5px 0 12px;
+        }
+
+        .risk-safe {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .risk-low {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .risk-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .risk-high {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .report-score {
+            font-size: 38px;
+            font-weight: 800;
+            color: #172554;
+            margin: 10px 0;
         }
 
         .report-stat-grid {
@@ -139,7 +178,6 @@
         .report-stat strong {
             color: #172554;
             font-size: 25px;
-            font-weight: 700;
             overflow-wrap: anywhere;
         }
 
@@ -153,6 +191,16 @@
 
         .report-stat.success strong {
             color: #15803d;
+        }
+
+        .report-stat.blue strong {
+            color: #2563eb;
+        }
+
+        .report-divider {
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+            margin: 22px 0;
         }
 
         .report-summary-list {
@@ -178,17 +226,21 @@
         }
 
         .package-card,
-        .attack-card {
+        .attack-card,
+        .recommendation-card,
+        .resolution-card {
             border: 1px solid #e2e8f0;
             border-radius: 10px;
-            padding: 19px;
-            margin-top: 15px;
+            padding: 18px;
+            margin-top: 14px;
             background: #ffffff;
             min-width: 0;
         }
 
         .package-card h3,
-        .attack-card h4 {
+        .attack-card h3,
+        .recommendation-card h3,
+        .resolution-card h3 {
             color: #172554;
             font-size: 16px;
             margin: 0 0 14px;
@@ -242,6 +294,103 @@
             font-size: 14px;
         }
 
+        .resolution-box {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 14px;
+            margin-top: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .resolution-box p {
+            margin: 6px 0;
+            font-size: 14px;
+        }
+
+        .distribution-row {
+            margin: 17px 0;
+        }
+
+        .distribution-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            color: #475569;
+            font-size: 14px;
+            margin-bottom: 7px;
+        }
+
+        .distribution-track {
+            height: 11px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .distribution-fill {
+            height: 100%;
+            border-radius: 20px;
+            min-width: 0;
+        }
+
+        .fill-safe {
+            background: #16a34a;
+        }
+
+        .fill-low {
+            background: #3b82f6;
+        }
+
+        .fill-medium {
+            background: #f59e0b;
+        }
+
+        .fill-high {
+            background: #dc2626;
+        }
+
+        .priority {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .priority-high {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .priority-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .priority-info {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .recommendation-card p {
+            margin: 7px 0;
+            font-size: 14px;
+        }
+
+        .assessment-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 19px;
+        }
+
+        .assessment-box ul {
+            color: #475569;
+            line-height: 1.9;
+            padding-left: 21px;
+        }
+
         .attack-note {
             background: #eff6ff;
             border: 1px solid #bfdbfe;
@@ -252,15 +401,16 @@
             line-height: 1.6;
         }
 
-        .report-divider {
-            border: 0;
-            border-top: 1px solid #e2e8f0;
-            margin: 20px 0;
-        }
-
         .report-empty {
             color: #64748b;
-            padding: 15px 0;
+            padding: 12px 0;
+        }
+
+        .report-footer-note {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 15px;
+            line-height: 1.6;
         }
 
         @media (max-width: 950px) {
@@ -279,8 +429,35 @@
             .report-card {
                 padding: 17px;
             }
+
+            .report-score {
+                font-size: 32px;
+            }
+        }
+
+        @media print {
+            .report-upload,
+            .sg-sidebar,
+            .sg-footer {
+                display: none !important;
+            }
+
+            .sg-main {
+                margin: 0 !important;
+                width: 100% !important;
+            }
+
+            .report-card {
+                box-shadow: none;
+                break-inside: avoid;
+            }
+
+            body {
+                background: white !important;
+            }
         }
     </style>
+
     {% include 'partials/pwa.html' %}
 </head>
 
@@ -301,7 +478,7 @@
                 <h1>Security Report</h1>
 
                 <p>
-                    Unified security analysis of your project.
+                    Comprehensive software supply chain security assessment.
                 </p>
             </div>
         </header>
@@ -309,26 +486,28 @@
         <div class="report-page">
 
             <p class="report-description">
-                Upload your requirements.txt file to analyze project
-                dependencies, identify security risks and view your
-                overall security report.
+                Upload your requirements.txt file to generate a detailed
+                security assessment covering vulnerabilities, dependency
+                risks, dependency resolution and simulated attack scenarios.
             </p>
+
+            <!-- ================================== -->
+            <!-- REPORT UPLOAD -->
+            <!-- ================================== -->
 
             <section class="report-card report-upload">
 
                 <h2>Generate Security Report</h2>
 
                 <p>
-                    Scan your project dependencies to generate a
-                    unified security overview.
+                    Analyze your project dependencies and generate a
+                    comprehensive security report.
                 </p>
 
                 {% if error %}
-
                     <div class="report-error">
                         {{ error }}
                     </div>
-
                 {% endif %}
 
                 <form method="POST" enctype="multipart/form-data">
@@ -345,7 +524,7 @@
                         required>
 
                     <button type="submit" class="report-button">
-                        Generate Report →
+                        Generate Security Report
                     </button>
 
                 </form>
@@ -354,277 +533,730 @@
 
             {% if report %}
 
+                <!-- ================================== -->
+                <!-- 1. EXECUTIVE SUMMARY -->
+                <!-- ================================== -->
+
                 <section class="report-card">
 
-                    <h2>Project Security Overview</h2>
+                    <h2>1. Executive Summary</h2>
 
                     <p class="report-file">
-                        <strong>Uploaded file:</strong> {{ filename }}
+                        <strong>Uploaded file:</strong>
+                        {{ filename }}
                     </p>
 
-                    <h3>Overall Risk</h3>
+                    <div class="report-meta">
 
-                    <div class="report-risk">
-                        {{ report.overall_risk }}
+                        <span>
+                            <strong>Generated:</strong>
+                            {{ generated_at }}
+                        </span>
+
+                        <span>
+                            <strong>Platform:</strong>
+                            SupplyGuard
+                        </span>
+
                     </div>
 
                     <hr class="report-divider">
 
-                    <h3>Dependency Summary</h3>
+                    <h3>Overall Security Assessment</h3>
+
+                    {% set overall_level = report.overall_risk | lower %}
+
+                    <div class="report-risk risk-{{ overall_level }}">
+                        {{ report.overall_risk }} Risk
+                    </div>
+
+                    <div class="report-score">
+                        {{ report.overall_risk_score }}/100
+                    </div>
+
+                    <p>
+                        Overall project security risk score.
+                        A higher score indicates greater detected risk.
+                    </p>
 
                     <div class="report-stat-grid">
 
-                        <div class="report-stat">
-                            <span>Total Packages</span>
-                            <strong>{{ report.summary.total_packages }}</strong>
+                        <div class="report-stat blue">
+                            <span>Total Packages Analysed</span>
+                            <strong>
+                                {{ report.summary.total_packages }}
+                            </strong>
                         </div>
 
                         <div class="report-stat danger">
                             <span>Vulnerable Packages</span>
-                            <strong>{{ report.summary.vulnerable_packages }}</strong>
+                            <strong>
+                                {{ report.summary.vulnerable_packages }}
+                            </strong>
                         </div>
 
                         <div class="report-stat warning">
                             <span>Total Vulnerabilities</span>
-                            <strong>{{ report.summary.total_vulnerabilities }}</strong>
+                            <strong>
+                                {{ report.summary.total_vulnerabilities }}
+                            </strong>
                         </div>
 
                         <div class="report-stat danger">
                             <span>Suspicious Packages</span>
-                            <strong>{{ report.summary.suspicious_packages }}</strong>
+                            <strong>
+                                {{ report.summary.suspicious_packages }}
+                            </strong>
                         </div>
 
                     </div>
 
-                    <ul class="report-summary-list">
-
-                        <li>
-                            High-risk packages
-                            <strong>{{ report.summary.high_risk_packages }}</strong>
-                        </li>
-
-                        <li>
-                            Medium-risk packages
-                            <strong>{{ report.summary.medium_risk_packages }}</strong>
-                        </li>
-
-                        <li>
-                            Low-risk packages
-                            <strong>{{ report.summary.low_risk_packages }}</strong>
-                        </li>
-
-                        <li>
-                            Safe packages
-                            <strong>{{ report.summary.safe_packages }}</strong>
-                        </li>
-
-                        <li>
-                            Unresolved dependencies
-                            <strong>{{ report.summary.unresolved_dependencies }}</strong>
-                        </li>
-
-                        <li>
-                            Invalid requirements
-                            <strong>{{ report.summary.invalid_requirements }}</strong>
-                        </li>
-
-                    </ul>
-
                 </section>
+
+
+                <!-- ================================== -->
+                <!-- 2. VULNERABILITY ANALYSIS -->
+                <!-- ================================== -->
 
                 <section class="report-card">
 
-                    <h2>Package Security Details</h2>
+                    <h2>2. Dependency Vulnerability Analysis</h2>
 
-                    {% if report.dependency_results %}
+                    <div class="report-stat-grid">
 
-                        {% for package in report.dependency_results %}
+                        <div class="report-stat danger">
+                            <span>Vulnerable Packages</span>
+                            <strong>
+                                {{ report.summary.vulnerable_packages }}
+                            </strong>
+                        </div>
 
-                            <div class="package-card">
+                        <div class="report-stat warning">
+                            <span>Total Vulnerabilities</span>
+                            <strong>
+                                {{ report.summary.total_vulnerabilities }}
+                            </strong>
+                        </div>
 
-                                <h3>{{ package.package }}</h3>
+                        <div class="report-stat blue">
+                            <span>Packages Analysed</span>
+                            <strong>
+                                {{ report.summary.total_packages }}
+                            </strong>
+                        </div>
 
-                                <div class="package-details">
+                        <div class="report-stat success">
+                            <span>Safe Packages</span>
+                            <strong>
+                                {{ report.summary.safe_packages }}
+                            </strong>
+                        </div>
 
-                                    <div class="detail-item">
-                                        <span>Version</span>
-                                        <strong>{{ package.version }}</strong>
-                                    </div>
+                    </div>
 
-                                    <div class="detail-item">
-                                        <span>Vulnerability Status</span>
-                                        <strong>{{ package.vulnerability_status }}</strong>
-                                    </div>
+                    <h3>Vulnerability Records</h3>
 
-                                    <div class="detail-item">
-                                        <span>Typosquatting Status</span>
-                                        <strong>{{ package.typosquatting_status }}</strong>
-                                    </div>
+                    {% set found_vulnerability = namespace(value=false) %}
 
-                                    <div class="detail-item">
-                                        <span>Risk Score</span>
-                                        <strong>{{ package.risk_score }}/100</strong>
-                                    </div>
+                    {% for package in report.dependency_results %}
 
-                                    <div class="detail-item">
-                                        <span>Risk Level</span>
-                                        <strong>{{ package.risk_level }}</strong>
-                                    </div>
+                        {% for vulnerability in package.vulnerabilities %}
 
-                                </div>
+                            {% set found_vulnerability.value = true %}
 
-                                {% if package.reasons %}
+                            <div class="vulnerability-box">
 
-                                    <h3>Risk Reasons</h3>
+                                <h3>
+                                    {{ vulnerability.id or "Unidentified advisory" }}
+                                </h3>
 
-                                    <ul class="risk-reasons">
+                                <p>
+                                    <strong>Package:</strong>
+                                    {{ package.package }}
+                                </p>
 
-                                        {% for reason in package.reasons %}
-                                            <li>{{ reason }}</li>
-                                        {% endfor %}
+                                <p>
+                                    <strong>Package version:</strong>
+                                    {{ package.version }}
+                                </p>
 
-                                    </ul>
+                                <p>
+                                    <strong>Summary:</strong>
+                                    {{ vulnerability.summary or "No summary provided." }}
+                                </p>
 
-                                {% endif %}
+                                <p>
+                                    <strong>Severity:</strong>
+                                    {{ vulnerability.severity or "Not provided by vulnerability source" }}
+                                </p>
 
-                                {% if package.vulnerabilities %}
+                                <p>
+                                    <strong>Aliases:</strong>
+                                    {{ vulnerability.aliases | join(", ") if vulnerability.aliases else "Not provided" }}
+                                </p>
 
-                                    <h3>Vulnerability Details</h3>
+                                <p>
+                                    <strong>Affected versions:</strong>
+                                    {{ vulnerability.affected_versions | join(", ") if vulnerability.affected_versions else "Not provided" }}
+                                </p>
 
-                                    {% for vulnerability in package.vulnerabilities %}
+                                <p>
+                                    <strong>Affected ranges:</strong>
+                                    {{ vulnerability.affected_ranges | join(", ") if vulnerability.affected_ranges else "Not provided" }}
+                                </p>
 
-                                        <div class="vulnerability-box">
+                                <p>
+                                    <strong>Fixed versions:</strong>
+                                    {{ vulnerability.fixed_versions | join(", ") if vulnerability.fixed_versions else "No fixed version provided" }}
+                                </p>
 
-                                            <p>
-                                                <strong>ID:</strong>
-                                                {{ vulnerability.id }}
-                                            </p>
-
-                                            <p>
-                                                <strong>Summary:</strong>
-                                                {{ vulnerability.summary }}
-                                            </p>
-
-                                            <p>
-                                                <strong>Fixed versions:</strong>
-                                                {{ vulnerability.fixed_versions | join(", ") }}
-                                            </p>
-
-                                        </div>
-
-                                    {% endfor %}
-
-                                {% else %}
-
-                                    <p class="report-empty">
-                                        No vulnerability details were returned for this package.
+                                {% if vulnerability.details %}
+                                    <p>
+                                        <strong>Details:</strong>
+                                        {{ vulnerability.details }}
                                     </p>
-
                                 {% endif %}
 
                             </div>
 
                         {% endfor %}
 
+                    {% endfor %}
+
+                    {% if not found_vulnerability.value %}
+                        <p class="report-empty">
+                            No vulnerability records were returned by the scanner.
+                        </p>
+                    {% endif %}
+
+                    <p class="report-footer-note">
+                        Vulnerability information is based on the available
+                        vulnerability-source records. Missing severity or
+                        remediation information is not inferred.
+                    </p>
+
+                </section>
+
+
+                <!-- ================================== -->
+                <!-- 3. PACKAGE RISK ASSESSMENT -->
+                <!-- ================================== -->
+
+                <section class="report-card">
+
+                    <h2>3. Package Risk Assessment</h2>
+
+                    <p>
+                        Individual security scores and findings for every
+                        analysed dependency.
+                    </p>
+
+                    {% for package in report.dependency_results %}
+
+                        <div class="package-card">
+
+                            <h3>{{ package.package }}</h3>
+
+                            <div class="package-details">
+
+                                <div class="detail-item">
+                                    <span>Package Version</span>
+                                    <strong>{{ package.version }}</strong>
+                                </div>
+
+                                <div class="detail-item">
+                                    <span>Risk Score</span>
+                                    <strong>{{ package.risk_score }}/100</strong>
+                                </div>
+
+                                <div class="detail-item">
+                                    <span>Risk Classification</span>
+                                    <strong>{{ package.risk_level }}</strong>
+                                </div>
+
+                                <div class="detail-item">
+                                    <span>Vulnerability Status</span>
+                                    <strong>{{ package.vulnerability_status }}</strong>
+                                </div>
+
+                                <div class="detail-item">
+                                    <span>Typosquatting Status</span>
+                                    <strong>{{ package.typosquatting_status }}</strong>
+                                </div>
+
+                                <div class="detail-item">
+                                    <span>Similar Trusted Package</span>
+                                    <strong>{{ package.similar_to or "None identified" }}</strong>
+                                </div>
+
+                            </div>
+
+                            {% if package.reasons %}
+
+                                <h3>Risk Reasons</h3>
+
+                                <ul class="risk-reasons">
+
+                                    {% for reason in package.reasons %}
+                                        <li>{{ reason }}</li>
+                                    {% endfor %}
+
+                                </ul>
+
+                            {% endif %}
+
+                        </div>
+
                     {% else %}
 
                         <p class="report-empty">
-                            No package results available.
+                            No package assessment results are available.
+                        </p>
+
+                    {% endfor %}
+
+                </section>
+
+
+                <!-- ================================== -->
+                <!-- 4. DEPENDENCY RESOLUTION -->
+                <!-- ================================== -->
+
+                <section class="report-card">
+
+                    <h2>4. Dependency Resolution Analysis</h2>
+
+                    <p>
+                        Dependency version resolution results from the
+                        package resolver.
+                    </p>
+
+                    <div class="report-stat-grid">
+
+                        <div class="report-stat success">
+                            <span>Successful</span>
+                            <strong>
+                                {{ report.dependency_resolution_summary.successful }}
+                            </strong>
+                        </div>
+
+                        <div class="report-stat blue">
+                            <span>Already Pinned</span>
+                            <strong>
+                                {{ report.dependency_resolution_summary.already_pinned }}
+                            </strong>
+                        </div>
+
+                        <div class="report-stat success">
+                            <span>Automatically Resolved</span>
+                            <strong>
+                                {{ report.dependency_resolution_summary.automatically_resolved }}
+                            </strong>
+                        </div>
+
+                        <div class="report-stat danger">
+                            <span>Failed Resolutions</span>
+                            <strong>
+                                {{ report.dependency_resolution_summary.failed }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <h3>Resolution Details</h3>
+
+                    {% for item in report.dependency_resolution_summary.details %}
+
+                        <div class="resolution-card">
+
+                            <h3>{{ item.package }}</h3>
+
+                            <div class="package-details">
+
+                                <div class="detail-item">
+                                    <span>Requested Version</span>
+                                    <strong>
+                                        {{ item.requested_version or "Not specified" }}
+                                    </strong>
+                                </div>
+
+                                <div class="detail-item">
+                                    <span>Resolved Version</span>
+                                    <strong>
+                                        {{ item.version or "Not resolved" }}
+                                    </strong>
+                                </div>
+
+                                <div class="detail-item">
+                                    <span>Resolution Status</span>
+                                    <strong>{{ item.status }}</strong>
+                                </div>
+
+                                <div class="detail-item">
+                                    <span>Source</span>
+                                    <strong>{{ item.source or "Not available" }}</strong>
+                                </div>
+
+                            </div>
+
+                            {% if item.error %}
+                                <p>
+                                    <strong>Resolution error:</strong>
+                                    {{ item.error }}
+                                </p>
+                            {% endif %}
+
+                        </div>
+
+                    {% else %}
+
+                        <p class="report-empty">
+                            No dependency resolution records are available.
+                        </p>
+
+                    {% endfor %}
+
+                    <hr class="report-divider">
+
+                    <h3>Invalid Requirements</h3>
+
+                    {% if report.invalid_requirements %}
+
+                        <ul class="risk-reasons">
+                            {% for requirement in report.invalid_requirements %}
+                                <li>{{ requirement }}</li>
+                            {% endfor %}
+                        </ul>
+
+                    {% else %}
+
+                        <p class="report-empty">
+                            No invalid requirement entries were reported.
                         </p>
 
                     {% endif %}
 
+                    <p class="report-footer-note">
+                        Automatically resolved versions are compatible
+                        stable PyPI candidates, not proof of installed
+                        package versions. Existing exact pins are preserved.
+                    </p>
+
                 </section>
+
+
+                <!-- ================================== -->
+                <!-- 5. ATTACK SIMULATION -->
+                <!-- ================================== -->
 
                 <section class="report-card">
 
-                    <h2>Attack Simulation Summary</h2>
+                    <h2>5. Attack Simulation and Defense Results</h2>
 
                     <div class="attack-note">
-                        These are predefined attack demonstrations.
-                        They are shown separately from the uploaded
-                        project's dependency scan results.
+                        These are predefined security attack demonstrations.
+                        They are separate from the uploaded dependency scan
+                        and do not modify real project packages.
                     </div>
 
                     <div class="report-stat-grid">
 
-                        <div class="report-stat">
+                        <div class="report-stat blue">
                             <span>Total Simulations</span>
-                            <strong>{{ report.attack_summary.total_simulations }}</strong>
+                            <strong>
+                                {{ report.attack_summary.total_simulations }}
+                            </strong>
                         </div>
 
                         <div class="report-stat danger">
                             <span>Attacks Detected</span>
-                            <strong>{{ report.attack_summary.attacks_detected }}</strong>
+                            <strong>
+                                {{ report.attack_summary.attacks_detected }}
+                            </strong>
                         </div>
 
                         <div class="report-stat success">
                             <span>Attacks Blocked</span>
-                            <strong>{{ report.attack_summary.blocked }}</strong>
+                            <strong>
+                                {{ report.attack_summary.blocked }}
+                            </strong>
                         </div>
 
                         <div class="report-stat warning">
                             <span>Attacks Quarantined</span>
-                            <strong>{{ report.attack_summary.quarantined }}</strong>
+                            <strong>
+                                {{ report.attack_summary.quarantined }}
+                            </strong>
                         </div>
 
                     </div>
 
-                    <hr class="report-divider">
-
-                    <h3>Attack Details</h3>
+                    <h3>Simulation Details</h3>
 
                     {% for attack in report.attack_results %}
 
                         <div class="attack-card">
 
-                            <h4>{{ attack.attack_type }}</h4>
+                            <h3>{{ attack.attack_type }}</h3>
 
                             <div class="attack-details">
 
                                 <div class="detail-item">
-                                    <span>Detected</span>
-                                    <strong>{{ attack.detected }}</strong>
+                                    <span>Detection</span>
+                                    <strong>
+                                        {{ "Detected" if attack.detected else "Not detected" }}
+                                    </strong>
                                 </div>
 
-                                {% if attack.risk_assessment %}
+                                <div class="detail-item">
+                                    <span>Risk Score</span>
+                                    <strong>
+                                        {{ attack.risk_score }}/100
+                                    </strong>
+                                </div>
 
-                                    <div class="detail-item">
-                                        <span>Risk Score</span>
-                                        <strong>{{ attack.risk_assessment.risk_score }}</strong>
-                                    </div>
+                                <div class="detail-item">
+                                    <span>Risk Level</span>
+                                    <strong>{{ attack.risk_level }}</strong>
+                                </div>
 
-                                    <div class="detail-item">
-                                        <span>Risk Level</span>
-                                        <strong>{{ attack.risk_assessment.risk_level }}</strong>
-                                    </div>
+                                <div class="detail-item">
+                                    <span>Defense Action</span>
+                                    <strong>{{ attack.defense_action }}</strong>
+                                </div>
 
-                                    <div class="detail-item">
-                                        <span>Recommended Action</span>
-                                        <strong>{{ attack.risk_assessment.defense_action }}</strong>
-                                    </div>
+                                <div class="detail-item">
+                                    <span>Defense Status</span>
+                                    <strong>{{ attack.defense_status }}</strong>
+                                </div>
 
-                                {% endif %}
+                            </div>
 
-                                {% if attack.defense_result %}
+                            {% if attack.defense_message %}
+                                <p>
+                                    <strong>Defense Message:</strong>
+                                    {{ attack.defense_message }}
+                                </p>
+                            {% endif %}
 
-                                    <div class="detail-item">
-                                        <span>Defence Status</span>
-                                        <strong>{{ attack.defense_result.status }}</strong>
-                                    </div>
+                        </div>
 
-                                    <div class="detail-item">
-                                        <span>Defence Message</span>
-                                        <strong>{{ attack.defense_result.message }}</strong>
-                                    </div>
+                    {% else %}
 
-                                {% endif %}
+                        <p class="report-empty">
+                            No attack simulation results are available.
+                        </p>
+
+                    {% endfor %}
+
+                </section>
+
+
+                <!-- ================================== -->
+                <!-- 6. RISK DISTRIBUTION -->
+                <!-- ================================== -->
+
+                <section class="report-card">
+
+                    <h2>6. Package Risk Distribution</h2>
+
+                    <p>
+                        Distribution of analysed packages across the
+                        four security risk classifications.
+                    </p>
+
+                    {% set total = report.summary.total_packages %}
+
+                    {% for level, css_class in [
+                        ("Safe", "fill-safe"),
+                        ("Low", "fill-low"),
+                        ("Medium", "fill-medium"),
+                        ("High", "fill-high")
+                    ] %}
+
+                        {% set count = report.risk_distribution[level] %}
+
+                        {% if total > 0 %}
+                            {% set percentage = (count / total * 100) | round(1) %}
+                        {% else %}
+                            {% set percentage = 0 %}
+                        {% endif %}
+
+                        <div class="distribution-row">
+
+                            <div class="distribution-heading">
+                                <strong>{{ level }}</strong>
+                                <span>
+                                    {{ count }} packages ({{ percentage }}%)
+                                </span>
+                            </div>
+
+                            <div class="distribution-track">
+
+                                <div
+                                    class="distribution-fill {{ css_class }}"
+                                    style="width: {{ percentage }}%;">
+                                </div>
 
                             </div>
 
                         </div>
 
                     {% endfor %}
+
+                    <p class="report-footer-note">
+                        Package distribution uses the individual risk
+                        classifications returned by the scanner.
+                    </p>
+
+                </section>
+
+
+                <!-- ================================== -->
+                <!-- 7. SECURITY RECOMMENDATIONS -->
+                <!-- ================================== -->
+
+                <section class="report-card">
+
+                    <h2>7. Security Recommendations</h2>
+
+                    <p>
+                        Recommended remediation actions based on the
+                        findings from the current security scan.
+                    </p>
+
+                    {% for recommendation in report.recommendations %}
+
+                        <div class="recommendation-card">
+
+                            {% if recommendation.priority == "High" %}
+                                <span class="priority priority-high">
+                                    HIGH PRIORITY
+                                </span>
+                            {% elif recommendation.priority == "Medium" %}
+                                <span class="priority priority-medium">
+                                    MEDIUM PRIORITY
+                                </span>
+                            {% else %}
+                                <span class="priority priority-info">
+                                    INFORMATION
+                                </span>
+                            {% endif %}
+
+                            <h3>{{ recommendation.title }}</h3>
+
+                            <p>
+                                <strong>Finding:</strong>
+                                {{ recommendation.description }}
+                            </p>
+
+                            <p>
+                                <strong>Recommended Action:</strong>
+                                {{ recommendation.action }}
+                            </p>
+
+                        </div>
+
+                    {% else %}
+
+                        <p class="report-empty">
+                            No recommendations are available.
+                        </p>
+
+                    {% endfor %}
+
+                </section>
+
+
+                <!-- ================================== -->
+                <!-- 8. FINAL SECURITY ASSESSMENT -->
+                <!-- ================================== -->
+
+                <section class="report-card">
+
+                    <h2>8. Final Security Assessment</h2>
+
+                    <div class="assessment-box">
+
+                        <div class="report-risk risk-{{ report.final_assessment.status | lower }}">
+                            {{ report.final_assessment.status }} Risk
+                        </div>
+
+                        <div class="report-score">
+                            {{ report.final_assessment.score }}/100
+                        </div>
+
+                        <p>
+                            {{ report.final_assessment.message }}
+                        </p>
+
+                        <hr class="report-divider">
+
+                        <h3>Security Findings</h3>
+
+                        <ul>
+                            {% for finding in report.final_assessment.findings %}
+                                <li>{{ finding }}</li>
+                            {% endfor %}
+                        </ul>
+
+                        <h3>Priority Actions</h3>
+
+                        <ol>
+                            {% for action in report.final_assessment.priority_actions %}
+                                <li>
+                                    <strong>{{ action.title }}</strong>
+                                    — {{ action.action }}
+                                </li>
+                            {% endfor %}
+                        </ol>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ================================== -->
+                <!-- 9. REPORT FOOTNOTE -->
+                <!-- ================================== -->
+
+                <section class="report-card">
+
+                    <h2>9. Report Information</h2>
+
+                    <p>
+                        <strong>Report:</strong>
+                        SupplyGuard Project Security Assessment
+                    </p>
+
+                    <p>
+                        <strong>Source File:</strong>
+                        {{ filename }}
+                    </p>
+
+                    <p>
+                        <strong>Generated At:</strong>
+                        {{ generated_at }}
+                    </p>
+
+                    <p>
+                        <strong>Risk Classification:</strong>
+                        Safe, Low, Medium and High
+                    </p>
+
+                    <p class="report-footer-note">
+                        This report reflects the results of the security
+                        checks performed at generation time. It does not
+                        guarantee that the project is free from all
+                        vulnerabilities or supply chain threats.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="report-button"
+                        onclick="window.print()">
+                        Print / Save Report as PDF
+                    </button>
 
                 </section>
 
@@ -633,7 +1265,7 @@
         </div>
 
         <footer class="sg-footer">
-            SupplyGuard · Software Supply Chain Security Platform
+            SupplyGuard | Software Supply Chain Security Platform
         </footer>
 
     </main>

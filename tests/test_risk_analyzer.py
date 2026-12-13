@@ -33,8 +33,8 @@ def test_suspicious_package():
     result = calculate_risk(vulnerability, typosquatting)
 
     assert result["package"] == "reqeusts"
-    assert result["risk_score"] == 60
-    assert result["risk_level"] == "Medium"
+    assert result["risk_score"] == 45
+    assert result["risk_level"] == "Low"
     assert len(result["reasons"]) == 2
 
 
@@ -51,8 +51,8 @@ def test_vulnerable_package():
     result = calculate_risk(vulnerability, typosquatting)
 
     assert result["package"] == "example"
-    assert result["risk_score"] == 60
-    assert result["risk_level"] == "Medium"
+    assert result["risk_score"] == 75
+    assert result["risk_level"] == "High"
     assert len(result["reasons"]) == 2
 
 

@@ -2,9 +2,13 @@
 def assess_attack_risk(attack_result):
     """
     Calculate risk for a simulated supply chain attack.
+    Uses standard SupplyGuard risk classifications.
     """
 
-    attack_type = attack_result.get("attack_type", "Unknown Attack")
+    attack_type = attack_result.get(
+        "attack_type",
+        "Unknown Attack"
+    )
 
     attack_detected = attack_result.get(
         "attack_detected",
@@ -43,16 +47,19 @@ def assess_attack_risk(attack_result):
 
     else:
         risk_score = 50
-        reasons = ["Unknown attack type requires manual review"]
+        reasons = [
+            "Unknown attack type requires manual review"
+        ]
 
-    if risk_score >= 85:
-        risk_level = "Critical"
-    elif risk_score >= 70:
+    # Standard SupplyGuard risk classification
+    if risk_score >= 75:
         risk_level = "High"
-    elif risk_score >= 40:
+    elif risk_score >= 50:
         risk_level = "Medium"
-    else:
+    elif risk_score > 0:
         risk_level = "Low"
+    else:
+        risk_level = "Safe"
 
     return {
         "attack_type": attack_type,

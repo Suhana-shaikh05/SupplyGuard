@@ -1,6 +1,7 @@
 
 import os
 import uuid
+from datetime import datetime
 
 from flask import (
     Blueprint,
@@ -17,13 +18,14 @@ from werkzeug.utils import secure_filename
 from app.database import (
     save_scan,
     get_dashboard_stats,
-    assign_old_scans_to_user
+    assign_old_scans_to_user,
+    save_security_activity,
+    get_latest_module_activities
 )
 
 from app.routes.auth import login_required
 
 from app.services.security_scanner import scan_project
-
 from app.services.security_report import generate_security_report
 
 from app.services.attack_simulator.attack_manager import (
@@ -40,8 +42,10 @@ from app.services.integrity_checker import (
 
 
 main = Blueprint("main", __name__)
+
+
 # ==========================================
-# PROGRESSIVE WEB APP (PWA)
+# PROGRESSIVE WEB APP
 # ==========================================
 
 @main.route("/service-worker.js")
@@ -54,21 +58,21 @@ def service_worker():
 
 
 # ==========================================
-
-
-# ==========================================
 # FOLDER PATHS
 # ==========================================
 
 def get_upload_folder():
 
-    folder = os.path.abspath(
-        os.path.join(
-            current_app.root_path,
-            "..",
-            "uploads"
+    folder = current_app.config.get("UPLOAD_FOLDER")
+
+    if not folder:
+        folder = os.path.abspath(
+            os.path.join(
+                current_app.root_path,
+                "..",
+                "uploads"
+            )
         )
-    )
 
     os.makedirs(folder, exist_ok=True)
 
@@ -77,13 +81,16 @@ def get_upload_folder():
 
 def get_reports_folder():
 
-    folder = os.path.abspath(
-        os.path.join(
-            current_app.root_path,
-            "..",
-            "reports"
+    folder = current_app.config.get("REPORT_FOLDER")
+
+    if not folder:
+        folder = os.path.abspath(
+            os.path.join(
+                current_app.root_path,
+                "..",
+                "reports"
+            )
         )
-    )
 
     os.makedirs(folder, exist_ok=True)
 
@@ -167,6 +174,62 @@ def scanner():
                 scan_results
             )
 
+            results = scan_results.get("results", [])
+
+            high = sum(
+                1 for item in results
+                if item.get("risk_level") == "High"
+            )
+
+            medium = sum(
+                1 for item in results
+                if item.get("risk_level") == "Medium"
+            )
+
+            low = sum(
+                1 for item in results
+                if item.get("risk_level") == "Low"
+            )
+
+            safe = sum(
+                1 for item in results
+                if item.get("risk_level") == "Safe"
+            )
+
+            total = scan_results.get(
+                "total_packages",
+                len(results)
+            )
+
+            status = (
+                "Threats Detected"
+                if high + medium > 0
+                else "Completed"
+            )
+
+            save_security_activity(
+                current_app,
+                session["user_id"],
+                "Dependency Scanner",
+                "Dependency Security Scan",
+                status,
+                (
+                    f"{total} packages scanned, "
+                    f"{high} high-risk, "
+                    f"{medium} medium-risk, "
+                    f"{low} low-risk, "
+                    f"{safe} safe."
+                ),
+                {
+                    "filename": original_name,
+                    "total_packages": total,
+                    "high_risk": high,
+                    "medium_risk": medium,
+                    "low_risk": low,
+                    "safe": safe
+                }
+            )
+
             return render_template(
                 "scanner.html",
                 results=scan_results,
@@ -202,14 +265,20 @@ def attack_simulator():
 
     report = run_all_simulations()
 
+    module_activities = get_latest_module_activities(
+        current_app,
+        session["user_id"]
+    )
+
     return render_template(
         "attack_simulator.html",
-        report=report
+        report=report,
+        module_activities=module_activities
     )
 
 
 # ==========================================
-# UNIFIED SECURITY REPORT
+# SECURITY REPORT
 # ==========================================
 
 @main.route("/security-report", methods=["GET", "POST"])
@@ -249,22 +318,44 @@ def security_report():
 
             uploaded_file.save(file_path)
 
-            # Run dependency security scan.
             scanner_results = scan_project(file_path)
 
-            # Run predefined attack simulations separately.
             attack_results = run_all_simulations()
 
-            # Combine both results.
             report = generate_security_report(
                 scanner_results,
                 attack_results
             )
 
+            generated_at = datetime.now().strftime(
+                "%d %B %Y, %I:%M:%S %p"
+            )
+
+            save_security_activity(
+                current_app,
+                session["user_id"],
+                "Security Report",
+                "Security Report Generation",
+                "Completed",
+                "Security report generated successfully.",
+                {
+                    "filename": original_name,
+                    "total_packages": scanner_results.get(
+                        "total_packages",
+                        len(scanner_results.get("results", []))
+                    ),
+                    "overall_risk": report.get("overall_risk"),
+                    "overall_risk_score": report.get(
+                        "overall_risk_score", 0
+                    )
+                }
+            )
+
             return render_template(
                 "security_report.html",
                 report=report,
-                filename=original_name
+                filename=original_name,
+                generated_at=generated_at
             )
 
         except Exception:
@@ -297,6 +388,7 @@ def sbom():
     if request.method == "POST":
 
         action = request.form.get("action")
+
         uploaded_file = request.files.get("sbom_file")
 
         if not uploaded_file or uploaded_file.filename == "":
@@ -315,7 +407,9 @@ def sbom():
                 error="Invalid filename."
             )
 
+        # ======================================
         # GENERATE SBOM
+        # ======================================
 
         if action == "generate":
 
@@ -332,20 +426,20 @@ def sbom():
                 saved_name
             )
 
+            output_name = (
+                "supplyguard_sbom_"
+                + str(uuid.uuid4())
+                + ".json"
+            )
+
+            output_path = os.path.join(
+                get_reports_folder(),
+                output_name
+            )
+
             try:
 
                 uploaded_file.save(file_path)
-
-                output_name = (
-                    "supplyguard_sbom_"
-                    + str(uuid.uuid4())
-                    + ".json"
-                )
-
-                output_path = os.path.join(
-                    get_reports_folder(),
-                    output_name
-                )
 
                 generation = generate_sbom(
                     file_path,
@@ -353,6 +447,45 @@ def sbom():
                 )
 
                 validation = validate_sbom(output_path)
+
+                save_security_activity(
+                    current_app,
+                    session["user_id"],
+                    "SBOM Manager",
+                    "SBOM Generation",
+                    (
+                        "Completed"
+                        if not generation.get("invalid_requirements")
+                        else "Warning"
+                    ),
+                    (
+                        f"SBOM generated from {original_name}. "
+                        f"{generation.get('total_components', 0)} "
+                        f"components generated. "
+                        f"Validation: "
+                        f"{'Valid' if validation.get('valid') else 'Invalid'}."
+                    ),
+                    {
+                        "requirements_filename": original_name,
+                        "sbom_filename": output_name,
+                        "total_components": generation.get(
+                            "total_components",
+                            0
+                        ),
+                        "invalid_requirements": generation.get(
+                            "invalid_requirements",
+                            []
+                        ),
+                        "validation_valid": validation.get(
+                            "valid",
+                            False
+                        ),
+                        "validation_errors": validation.get(
+                            "errors",
+                            []
+                        )
+                    }
+                )
 
                 return render_template(
                     "sbom.html",
@@ -377,7 +510,9 @@ def sbom():
                 if os.path.exists(file_path):
                     os.remove(file_path)
 
-        # VALIDATE SBOM
+        # ======================================
+        # VALIDATE EXISTING SBOM
+        # ======================================
 
         elif action == "validate":
 
@@ -399,6 +534,43 @@ def sbom():
                 uploaded_file.save(file_path)
 
                 validation = validate_sbom(file_path)
+
+                save_security_activity(
+                    current_app,
+                    session["user_id"],
+                    "SBOM Manager",
+                    "SBOM Validation",
+                    (
+                        "Valid"
+                        if validation.get("valid")
+                        else "Invalid"
+                    ),
+                    (
+                        f"SBOM validation "
+                        f"{'passed' if validation.get('valid') else 'failed'}. "
+                        f"{validation.get('total_components', 0)} "
+                        f"components checked."
+                    ),
+                    {
+                        "sbom_filename": original_name,
+                        "total_components": validation.get(
+                            "total_components",
+                            0
+                        ),
+                        "validation_valid": validation.get(
+                            "valid",
+                            False
+                        ),
+                        "validation_errors": validation.get(
+                            "errors",
+                            []
+                        ),
+                        "checks": validation.get(
+                            "checks",
+                            []
+                        )
+                    }
+                )
 
                 return render_template(
                     "sbom.html",
@@ -488,6 +660,14 @@ def integrity():
                 error="Please select both files."
             )
 
+        original_filename = secure_filename(
+            original_file.filename
+        )
+
+        current_filename = secure_filename(
+            current_file.filename
+        )
+
         original_path = os.path.join(
             get_upload_folder(),
             str(uuid.uuid4()) + "_original"
@@ -514,6 +694,22 @@ def integrity():
             comparison = compare_file_integrity(
                 original_hash,
                 current_hash
+            )
+
+            save_security_activity(
+                current_app,
+                session["user_id"],
+                "Integrity Checker",
+                "File Integrity Comparison",
+                comparison["integrity"],
+                comparison["status"],
+                {
+                    "original_filename": original_filename,
+                    "current_filename": current_filename,
+                    "original_hash": original_hash,
+                    "current_hash": current_hash,
+                    "integrity": comparison["integrity"]
+                }
             )
 
             return render_template(

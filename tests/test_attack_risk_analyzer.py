@@ -11,7 +11,7 @@ def test_typosquatting_risk():
     })
 
     assert result["risk_score"] == 85
-    assert result["risk_level"] == "Critical"
+    assert result["risk_level"] == "High"
     assert result["defense_action"] == "Block and review"
 
 
@@ -22,7 +22,7 @@ def test_dependency_confusion_risk():
     })
 
     assert result["risk_score"] == 90
-    assert result["risk_level"] == "Critical"
+    assert result["risk_level"] == "High"
 
 
 def test_compromised_update_risk():

@@ -3,23 +3,17 @@ def apply_defense(risk_assessment):
     """
     Apply a simulated defensive action based on attack risk.
     No real package is installed, deleted or modified.
+    Uses standard SupplyGuard risk classifications.
     """
 
     risk_level = risk_assessment.get("risk_level", "Unknown")
 
-    if risk_level == "Critical":
+    if risk_level == "High":
         action = "Block"
         status = "Blocked"
         message = (
-            "Package rejected because a critical security threat "
+            "Package rejected because a high security risk "
             "was detected."
-        )
-
-    elif risk_level == "High":
-        action = "Quarantine"
-        status = "Quarantined"
-        message = (
-            "Package isolated for manual security review."
         )
 
     elif risk_level == "Medium":

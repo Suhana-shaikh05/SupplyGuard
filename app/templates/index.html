@@ -1,269 +1,1105 @@
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>SupplyGuard | Security Dashboard</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-    {% include 'partials/pwa.html' %}
-</head>
-
-<body class="sg-body">
-
-<div class="sg-layout">
-
-    <!-- SHARED SIDEBAR -->
-    {% include 'partials/sidebar.html' %}
-
-    <!-- MAIN CONTENT -->
-    <main class="sg-main">
-
-        <!-- PAGE HEADER -->
-        <header class="sg-page-header">
-
-            <div>
-                <p class="sg-eyebrow">SECURITY OVERVIEW</p>
-
-                <h1>Supply chain posture</h1>
-
-                <p class="sg-subtitle">
-                    Monitor dependency risks, analyse attacks and
-                    protect your software supply chain from one place.
-                </p>
-            </div>
-
-            <div class="sg-header-actions">
-
-                <a href="{{ url_for('main.scanner') }}"
-                   class="sg-primary-button">
-                    + New Scan
-                </a>
-
-                <a href="{{ url_for('main.sbom') }}"
-                   class="sg-secondary-button">
-                    Generate SBOM
-                </a>
-
-            </div>
-
-        </header>
-
-        <!-- STATISTICS -->
-        <section class="sg-stats-grid">
-
-            <div class="sg-stat-card">
-                <div class="sg-stat-top">
-                    <span>Dependency Scans</span>
-                    <span class="sg-stat-icon">?</span>
-                </div>
-                <h2>{{ stats.total_scans }}</h2>
-                <p>Total scans performed</p>
-            </div>
-
-            <div class="sg-stat-card">
-                <div class="sg-stat-top">
-                    <span>Packages Scanned</span>
-                    <span class="sg-stat-icon">?</span>
-                </div>
-                <h2>{{ stats.total_packages }}</h2>
-                <p>Packages analysed</p>
-            </div>
-
-            <div class="sg-stat-card">
-                <div class="sg-stat-top">
-                    <span>High Risk</span>
-                    <span class="sg-stat-icon sg-danger-icon">!</span>
-                </div>
-                <h2>{{ stats.high_risk }}</h2>
-                <p>Packages needing attention</p>
-            </div>
-
-            <div class="sg-stat-card">
-                <div class="sg-stat-top">
-                    <span>Medium Risk</span>
-                    <span class="sg-stat-icon sg-warning-icon">!</span>
-                </div>
-                <h2>{{ stats.medium_risk }}</h2>
-                <p>Packages to review</p>
-            </div>
-
-        </section>
-
-        <!-- RISK OVERVIEW -->
-        <section class="sg-section">
-
-            <div class="sg-section-heading">
-                <div>
-                    <h2>Risk overview</h2>
-                    <p>Package distribution by security risk level</p>
-                </div>
-            </div>
-
-            <div class="sg-risk-grid">
-
-                <div class="sg-risk-card">
-                    <span class="sg-risk-dot high"></span>
-                    <div>
-                        <h3>{{ stats.high_risk }}</h3>
-                        <p>High Risk</p>
-                    </div>
-                </div>
-
-                <div class="sg-risk-card">
-                    <span class="sg-risk-dot medium"></span>
-                    <div>
-                        <h3>{{ stats.medium_risk }}</h3>
-                        <p>Medium Risk</p>
-                    </div>
-                </div>
-
-                <div class="sg-risk-card">
-                    <span class="sg-risk-dot low"></span>
-                    <div>
-                        <h3>{{ stats.low_risk }}</h3>
-                        <p>Low Risk</p>
-                    </div>
-                </div>
-
-                <div class="sg-risk-card">
-                    <span class="sg-risk-dot safe"></span>
-                    <div>
-                        <h3>{{ stats.safe }}</h3>
-                        <p>Safe Packages</p>
-                    </div>
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- RECENT SCANS -->
-        <section class="sg-section">
-
-            <div class="sg-section-heading">
-                <div>
-                    <h2>Recent scan activity</h2>
-                    <p>Latest dependency security analysis</p>
-                </div>
-
-                <a href="{{ url_for('main.scanner') }}"
-                   class="sg-text-link">
-                    Run a scan ?
-                </a>
-            </div>
-
-            <div class="sg-table-wrapper">
-
-                <table class="sg-table">
-
-                    <thead>
-                        <tr>
-                            <th>File Name</th>
-                            <th>Date and Time</th>
-                            <th>Packages</th>
-                            <th>High Risk</th>
-                            <th>Medium Risk</th>
-                            <th>Low Risk</th>
-                            <th>Safe</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        {% for scan in recent_scans %}
-
-                        <tr>
-                            <td>
-                                <strong>{{ scan["filename"] }}</strong>
-                            </td>
-                            <td>{{ scan["scanned_at"] }}</td>
-                            <td>{{ scan["total_packages"] }}</td>
-                            <td>{{ scan["high_risk"] }}</td>
-                            <td>{{ scan["medium_risk"] }}</td>
-                            <td>{{ scan["low_risk"] }}</td>
-                            <td>{{ scan["safe"] }}</td>
-                        </tr>
-
-                        {% else %}
-
-                        <tr>
-                            <td colspan="7" class="sg-empty-state">
-                                No scans available yet.
-                                Start your first dependency security scan.
-                            </td>
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </section>
-
-        <!-- QUICK ACCESS -->
-        <section class="sg-section">
-
-            <div class="sg-section-heading">
-                <div>
-                    <h2>Quick access</h2>
-                    <p>Explore SupplyGuard security tools</p>
-                </div>
-            </div>
-
-            <div class="sg-quick-grid">
-
-                <a href="{{ url_for('main.scanner') }}"
-                   class="sg-quick-card">
-                    <span class="sg-quick-icon">?</span>
-                    <h3>Scan Dependencies</h3>
-                    <p>Check packages for known vulnerabilities.</p>
-                    <span class="sg-quick-arrow">?</span>
-                </a>
-
-                <a href="{{ url_for('main.attack_simulator') }}"
-                   class="sg-quick-card">
-                    <span class="sg-quick-icon">?</span>
-                    <h3>Run Attack Simulation</h3>
-                    <p>Explore software supply chain attack scenarios.</p>
-                    <span class="sg-quick-arrow">?</span>
-                </a>
-
-                <a href="{{ url_for('main.sbom') }}"
-                   class="sg-quick-card">
-                    <span class="sg-quick-icon">?</span>
-                    <h3>Generate SBOM</h3>
-                    <p>Create a software component inventory.</p>
-                    <span class="sg-quick-arrow">?</span>
-                </a>
-
-                <a href="{{ url_for('main.integrity') }}"
-                   class="sg-quick-card">
-                    <span class="sg-quick-icon">?</span>
-                    <h3>Verify File Integrity</h3>
-                    <p>Compare files using SHA-256 hashes.</p>
-                    <span class="sg-quick-arrow">?</span>
-                </a>
-
-            </div>
-
-        </section>
-
-        <!-- FOOTER -->
-        <footer class="sg-footer">
-            SupplyGuard · Software Supply Chain Security Platform
-        </footer>
-
-    </main>
-
-</div>
-
-</body>
-</html>
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SupplyGuard | Security Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    {% include 'partials/pwa.html' %}
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --navy: #14243a;
+            --blue: #3978e5;
+            --purple: #8065cf;
+            --green: #239b76;
+            --amber: #e99a2e;
+            --red: #dc555b;
+            --cyan: #17a2b8;
+            --muted: #78869a;
+            --line: #e2e8f0;
+            --background: #f5f7fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .sg-main {
+            flex: 1;
+            min-width: 0;
+            max-width: none;
+            padding: 30px 36px;
+            background: var(--background);
+        }
+
+        .dashboard-header {
+            margin-bottom: 25px;
+        }
+
+        .dashboard-eyebrow {
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin: 0 0 9px;
+        }
+
+        .dashboard-header h1 {
+            color: var(--navy);
+            font-size: 28px;
+            font-weight: 750;
+            margin: 0 0 7px;
+            letter-spacing: -.6px;
+        }
+
+        .dashboard-header p {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* METRICS */
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin: 28px 0 30px;
+        }
+
+        .dashboard-stat {
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 10px;
+            padding: 21px 22px;
+            min-width: 0;
+            box-shadow: 0 2px 8px rgba(20, 36, 58, .035);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .dashboard-stat:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(20, 36, 58, .07);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 17px;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 650;
+            margin: 0;
+        }
+
+        .stat-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .icon-blue {
+            color: var(--blue);
+            background: #eaf1ff;
+        }
+
+        .icon-purple {
+            color: var(--purple);
+            background: #f0edff;
+        }
+
+        .icon-red {
+            color: var(--red);
+            background: #fff0f0;
+        }
+
+        .icon-amber {
+            color: #c8872e;
+            background: #fff6e8;
+        }
+
+        .stat-value {
+            color: var(--navy);
+            font-size: 30px;
+            font-weight: 750;
+            line-height: 1.1;
+            margin: 0;
+        }
+
+        .stat-description {
+            color: #8995a5;
+            font-size: 11px;
+            margin: 9px 0 0;
+        }
+
+        /* SECTION PANELS */
+
+        .dashboard-panel {
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 10px;
+            padding: 23px;
+            min-width: 0;
+            box-shadow: 0 2px 8px rgba(20, 36, 58, .035);
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .panel-heading h2 {
+            color: var(--navy);
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 6px;
+        }
+
+        .panel-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .chart-label {
+            color: #64748b;
+            background: #f3f6fb;
+            border: 1px solid #e7edf4;
+            border-radius: 6px;
+            font-size: 10px;
+            padding: 7px 10px;
+            white-space: nowrap;
+        }
+
+        /* TREND CHART */
+
+        .trend-panel {
+            margin-bottom: 25px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 340px;
+            width: 100%;
+        }
+
+        /* LOWER ANALYTICS */
+
+        .analytics-section {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .risk-content {
+            display: grid;
+            grid-template-columns: 175px minmax(0, 1fr);
+            gap: 25px;
+            align-items: center;
+        }
+
+        .risk-donut-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .risk-donut {
+            width: 165px;
+            height: 165px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .risk-donut::before {
+            content: "";
+            position: absolute;
+            width: 110px;
+            height: 110px;
+            background: #fff;
+            border-radius: 50%;
+        }
+
+        .donut-center {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .donut-center strong {
+            display: block;
+            color: var(--navy);
+            font-size: 26px;
+            font-weight: 750;
+        }
+
+        .donut-center span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .risk-details {
+            display: flex;
+            flex-direction: column;
+            gap: 21px;
+            min-width: 0;
+        }
+
+        .risk-item-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 9px;
+        }
+
+        .risk-name {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #40516a;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .risk-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+        }
+
+        .risk-numbers {
+            color: var(--navy);
+            font-size: 12px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .risk-numbers small {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 400;
+        }
+
+        .risk-track {
+            height: 8px;
+            background: #edf1f6;
+            width: 100%;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+
+        .risk-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width .4s ease;
+        }
+
+        .risk-fill.low { background: var(--green); }
+        .risk-fill.medium { background: var(--amber); }
+        .risk-fill.high { background: var(--red); }
+
+        /* HISTORY SUMMARY */
+
+        .history-summary {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 3px;
+            border-bottom: 1px solid var(--line);
+            gap: 15px;
+        }
+
+        .history-row:last-child {
+            border-bottom: none;
+        }
+
+        .history-label {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .history-value {
+            font-size: 18px;
+            font-weight: 750;
+        }
+
+        .history-value.blue { color: var(--blue); }
+        .history-value.purple { color: var(--purple); }
+        .history-value.green { color: var(--green); }
+        .history-value.red { color: var(--red); }
+        .history-value.amber { color: #c8872e; }
+
+        /* RECENT SCANS */
+
+        .activity-section {
+            margin-top: 5px;
+        }
+
+        .activity-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 17px;
+        }
+
+        .activity-heading h2 {
+            color: var(--navy);
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .activity-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            margin: 6px 0 0;
+        }
+
+        .activity-count {
+            color: #326ed0;
+            background: #eaf2ff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 8px 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .activity-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 9px;
+        }
+
+        .activity-table {
+            width: 100%;
+            min-width: 720px;
+            border-collapse: collapse;
+        }
+
+        .activity-table th {
+            text-align: left;
+            background: #f5f7fb;
+            color: #52647e;
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+            padding: 15px;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap;
+        }
+
+        .activity-table td {
+            color: #526174;
+            font-size: 11px;
+            padding: 15px;
+            border-bottom: 1px solid #edf1f6;
+            white-space: nowrap;
+        }
+
+        .activity-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .activity-table tbody tr:hover td {
+            background: #f8faff;
+        }
+
+        .filename-link {
+            color: #2869cc;
+            font-weight: 700;
+        }
+
+        .risk-count-high {
+            color: var(--red);
+            font-weight: 750;
+        }
+
+        .risk-count-medium {
+            color: #c8872e;
+            font-weight: 750;
+        }
+
+        .risk-count-low {
+            color: var(--green);
+            font-weight: 750;
+        }
+
+        .empty-activity {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .dashboard-footer {
+            text-align: center;
+            color: #8995a5;
+            font-size: 10px;
+            margin-top: 28px;
+            padding: 15px 0;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .analytics-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 850px) {
+            .dashboard-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sg-main {
+                padding: 22px 16px;
+            }
+
+            .dashboard-header h1 {
+                font-size: 24px;
+            }
+
+            .dashboard-stats {
+                gap: 12px;
+            }
+
+            .dashboard-stat {
+                padding: 16px;
+            }
+
+            .stat-value {
+                font-size: 25px;
+            }
+
+            .dashboard-panel {
+                padding: 17px;
+            }
+
+            .panel-heading {
+                flex-direction: column;
+            }
+
+            .chart-container {
+                height: 280px;
+            }
+
+            .risk-content {
+                grid-template-columns: 1fr;
+                gap: 22px;
+            }
+
+            .risk-details {
+                gap: 18px;
+            }
+
+            .activity-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="sg-body">
+
+<div class="sg-layout">
+
+    {% include 'partials/sidebar.html' %}
+
+    <main class="sg-main">
+
+        <header class="dashboard-header">
+            <p class="dashboard-eyebrow">SECURITY OPERATIONS</p>
+            <h1>Security Dashboard</h1>
+            <p>
+                Monitor dependency security, risk exposure and recent scanning activity.
+            </p>
+        </header>
+
+        {% set high_count = stats.high_risk|default(0, true)|int %}
+        {% set medium_count = stats.medium_risk|default(0, true)|int %}
+        {% set low_count = (stats.low_risk|default(0, true)|int) + (stats.safe|default(0, true)|int) %}
+
+        {% set risk_total = high_count + medium_count + low_count %}
+
+        {% if risk_total > 0 %}
+            {% set high_percent = high_count / risk_total * 100 %}
+            {% set medium_percent = medium_count / risk_total * 100 %}
+            {% set low_percent = low_count / risk_total * 100 %}
+        {% else %}
+            {% set high_percent = 0 %}
+            {% set medium_percent = 0 %}
+            {% set low_percent = 0 %}
+        {% endif %}
+
+        {% set medium_end = high_percent + medium_percent %}
+
+        <!-- FOUR METRIC CARDS -->
+
+        <section class="dashboard-stats">
+
+            <div class="dashboard-stat">
+                <div class="stat-top">
+                    <p class="stat-label">Total Scans</p>
+                    <div class="stat-icon icon-blue">↗</div>
+                </div>
+                <p class="stat-value">
+                    {{ stats.total_scans|default(0, true) }}
+                </p>
+                <p class="stat-description">All recorded dependency scans</p>
+            </div>
+
+            <div class="dashboard-stat">
+                <div class="stat-top">
+                    <p class="stat-label">Packages Analysed</p>
+                    <div class="stat-icon icon-purple">▦</div>
+                </div>
+                <p class="stat-value">
+                    {{ stats.total_packages|default(0, true) }}
+                </p>
+                <p class="stat-description">Packages processed across scan history</p>
+            </div>
+
+            <div class="dashboard-stat">
+                <div class="stat-top">
+                    <p class="stat-label">High Risk</p>
+                    <div class="stat-icon icon-red">!</div>
+                </div>
+                <p class="stat-value">
+                    {{ high_count }}
+                </p>
+                <p class="stat-description">High-risk findings</p>
+            </div>
+
+            <div class="dashboard-stat">
+                <div class="stat-top">
+                    <p class="stat-label">Medium Risk</p>
+                    <div class="stat-icon icon-amber">◆</div>
+                </div>
+                <p class="stat-value">
+                    {{ medium_count }}
+                </p>
+                <p class="stat-description">Medium-risk findings</p>
+            </div>
+
+        </section>
+
+        <!-- SCAN RISK TREND GRAPH -->
+
+        <section class="dashboard-panel trend-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>Scan Risk Trends</h2>
+                    <p>
+                        Comparison of high, medium and low risk findings across recent scans.
+                    </p>
+                </div>
+
+                <span class="chart-label">Recent scan history</span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="riskTrendChart"></canvas>
+            </div>
+
+        </section>
+
+        <!-- RISK OVERVIEW + HISTORY -->
+
+        <section class="analytics-section">
+
+            <div class="dashboard-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Security Risk Overview</h2>
+                        <p>
+                            Distribution of analysed packages by risk level across all scan history.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="risk-content">
+
+                    <div class="risk-donut-area">
+
+                        <div class="risk-donut"
+                             style="background: conic-gradient(
+                                var(--red) 0% {{ high_percent }}%,
+                                var(--amber) {{ high_percent }}% {{ medium_end }}%,
+                                var(--green) {{ medium_end }}% 100%
+                             );">
+
+                            <div class="donut-center">
+                                <strong>{{ risk_total }}</strong>
+                                <span>Risk Findings</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="risk-details">
+
+                        <div class="risk-item">
+                            <div class="risk-item-header">
+                                <div class="risk-name">
+                                    <span class="risk-dot" style="background:var(--red)"></span>
+                                    High Risk
+                                </div>
+                                <div class="risk-numbers">
+                                    {{ high_count }}
+                                    <small>({{ "%.1f"|format(high_percent) }}%)</small>
+                                </div>
+                            </div>
+                            <div class="risk-track">
+                                <div class="risk-fill high"
+                                     style="width:{{ high_percent }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="risk-item">
+                            <div class="risk-item-header">
+                                <div class="risk-name">
+                                    <span class="risk-dot" style="background:var(--amber)"></span>
+                                    Medium Risk
+                                </div>
+                                <div class="risk-numbers">
+                                    {{ medium_count }}
+                                    <small>({{ "%.1f"|format(medium_percent) }}%)</small>
+                                </div>
+                            </div>
+                            <div class="risk-track">
+                                <div class="risk-fill medium"
+                                     style="width:{{ medium_percent }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="risk-item">
+                            <div class="risk-item-header">
+                                <div class="risk-name">
+                                    <span class="risk-dot" style="background:var(--green)"></span>
+                                    Low Risk
+                                </div>
+                                <div class="risk-numbers">
+                                    {{ low_count }}
+                                    <small>({{ "%.1f"|format(low_percent) }}%)</small>
+                                </div>
+                            </div>
+                            <div class="risk-track">
+                                <div class="risk-fill low"
+                                     style="width:{{ low_percent }}%"></div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="dashboard-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Scan History Overview</h2>
+                        <p>Combined statistics from recorded scans.</p>
+                    </div>
+                </div>
+
+                <div class="history-summary">
+
+                    <div class="history-row">
+                        <span class="history-label">Total Scans</span>
+                        <span class="history-value blue">
+                            {{ stats.total_scans|default(0, true) }}
+                        </span>
+                    </div>
+
+                    <div class="history-row">
+                        <span class="history-label">Packages Analysed</span>
+                        <span class="history-value purple">
+                            {{ stats.total_packages|default(0, true) }}
+                        </span>
+                    </div>
+
+                    <div class="history-row">
+                        <span class="history-label">Low Risk</span>
+                        <span class="history-value green">{{ low_count }}</span>
+                    </div>
+
+                    <div class="history-row">
+                        <span class="history-label">Medium Risk</span>
+                        <span class="history-value amber">{{ medium_count }}</span>
+                    </div>
+
+                    <div class="history-row">
+                        <span class="history-label">High Risk</span>
+                        <span class="history-value red">{{ high_count }}</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- RECENT SCAN HISTORY -->
+
+        <section class="activity-section">
+
+            <div class="activity-heading">
+                <div>
+                    <h2>Recent Scan History</h2>
+                    <p>Latest dependency scans recorded in SupplyGuard.</p>
+                </div>
+
+                <span class="activity-count">
+                    {{ recent_scans|length }} Recent Records
+                </span>
+            </div>
+
+            <div class="activity-table-wrapper">
+
+                <table class="activity-table">
+
+                    <thead>
+                        <tr>
+                            <th>File Name</th>
+                            <th>Date &amp; Time</th>
+                            <th>Packages</th>
+                            <th>High Risk</th>
+                            <th>Medium Risk</th>
+                            <th>Low Risk</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for scan in recent_scans %}
+
+                        {% set scan_low = (scan.low_risk|default(0, true)|int) + (scan.safe|default(0, true)|int) %}
+
+                        <tr>
+                            <td>
+                                <span class="filename-link">
+                                    {{ scan.filename }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ scan.created_at or scan.scanned_at or "Not available" }}
+                            </td>
+
+                            <td>
+                                {{ scan.total_packages|default(0, true) }}
+                            </td>
+
+                            <td>
+                                <span class="risk-count-high">
+                                    {{ scan.high_risk|default(0, true) }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="risk-count-medium">
+                                    {{ scan.medium_risk|default(0, true) }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="risk-count-low">
+                                    {{ scan_low }}
+                                </span>
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-activity">
+                                    No scan activity recorded yet.
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            SupplyGuard Security Dashboard
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- IMPROVED RISK TREND CHART -->
+
+<script>
+    const scanLabels = [
+        {% for scan in recent_scans|reverse %}
+            {{ (scan.filename or "Unknown file")|tojson }},
+        {% endfor %}
+    ];
+
+    const highRiskData = [
+        {% for scan in recent_scans|reverse %}
+            {{ scan.high_risk|default(0, true)|int }},
+        {% endfor %}
+    ];
+
+    const mediumRiskData = [
+        {% for scan in recent_scans|reverse %}
+            {{ scan.medium_risk|default(0, true)|int }},
+        {% endfor %}
+    ];
+
+    const lowRiskData = [
+        {% for scan in recent_scans|reverse %}
+            {{ ((scan.low_risk|default(0, true)|int) + (scan.safe|default(0, true)|int)) }},
+        {% endfor %}
+    ];
+
+    const chartCanvas = document.getElementById("riskTrendChart");
+
+    if (chartCanvas && typeof Chart !== "undefined") {
+
+        new Chart(chartCanvas.getContext("2d"), {
+            type: "line",
+
+            data: {
+                labels: scanLabels.map((name, index) => "Scan " + (index + 1)),
+
+                datasets: [
+                    {
+                        label: "High Risk",
+                        data: highRiskData,
+                        borderColor: "#dc555b",
+                        backgroundColor: "rgba(220,85,91,0.10)",
+                        pointBackgroundColor: "#dc555b",
+                        pointBorderColor: "#ffffff",
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 7,
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: "Medium Risk",
+                        data: mediumRiskData,
+                        borderColor: "#e99a2e",
+                        backgroundColor: "rgba(233,154,46,0.08)",
+                        pointBackgroundColor: "#e99a2e",
+                        pointBorderColor: "#ffffff",
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 7,
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: "Low Risk",
+                        data: lowRiskData,
+                        borderColor: "#239b76",
+                        backgroundColor: "rgba(35,155,118,0.08)",
+                        pointBackgroundColor: "#239b76",
+                        pointBorderColor: "#ffffff",
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 7,
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                interaction: {
+                    intersect: false,
+                    mode: "index"
+                },
+
+                plugins: {
+                    legend: {
+                        position: "top",
+                        align: "start",
+
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: "circle",
+                            boxWidth: 8,
+                            boxHeight: 8,
+                            padding: 24,
+                            color: "#526174",
+                            font: {
+                                size: 12,
+                                weight: "600"
+                            }
+                        }
+                    },
+
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: "#14243a",
+                        titleColor: "#ffffff",
+                        bodyColor: "#e2e8f0",
+                        borderColor: "rgba(255,255,255,0.12)",
+                        borderWidth: 1,
+                        padding: 14,
+                        cornerRadius: 9,
+                        displayColors: true,
+
+                        callbacks: {
+                            title: function(context) {
+                                const index = context[0].dataIndex;
+                                return scanLabels[index] || "Scan";
+                            },
+
+                            label: function(context) {
+                                return " " + context.dataset.label +
+                                    ": " + context.parsed.y + " packages";
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+
+                        border: {
+                            display: false
+                        },
+
+                        ticks: {
+                            color: "#8793a4",
+                            font: {
+                                size: 11,
+                                weight: "500"
+                            }
+                        },
+
+                        title: {
+                            display: true,
+                            text: "Scan History",
+                            color: "#78869a",
+                            padding: {
+                                top: 14
+                            },
+                            font: {
+                                size: 12,
+                                weight: "600"
+                            }
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+
+                        border: {
+                            display: false,
+                            dash: [4, 4]
+                        },
+
+                        ticks: {
+                            precision: 0,
+                            color: "#8793a4",
+                            padding: 10,
+                            font: {
+                                size: 11
+                            }
+                        },
+
+                        grid: {
+                            color: "rgba(148,163,184,0.15)",
+                            drawTicks: false
+                        },
+
+                        title: {
+                            display: true,
+                            text: "Number of Packages",
+                            color: "#78869a",
+                            padding: {
+                                bottom: 12
+                            },
+                            font: {
+                                size: 12,
+                                weight: "600"
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
